@@ -10,6 +10,13 @@
   <img width="100%" src="./assets/hero-banner.svg" alt="Rotno Chandra Das — Full-Stack Developer, Machine Learning Researcher"/>
 </a>
 
+<!-- ANIMATED FOCUS TICKER -->
+<p align="center">
+  <a href="https://rotnochandradas.vercel.app">
+    <img width="100%" src="./assets/live-ticker.svg" alt="Full-Stack Developer, Machine Learning Researcher, Explainable AI"/>
+  </a>
+</p>
+
 <!-- PRIMARY PILL LINKS -->
 <p align="center">
   <a href="https://rotnochandradas.vercel.app"><img src="./assets/links/portfolio.svg" alt="Portfolio"/></a>
@@ -89,11 +96,13 @@
 
 <br/>
 
-<!-- 04 · GALAGA CONTRIBUTION GRAPH (ARCADE CONSOLE) -->
-<img width="96%" src="./assets/headers/arcade.svg" alt="Galaga Contribution Graph"/>
+<!-- 04 · GALAGA CYBER-ARCADE -->
+<img width="96%" src="./assets/headers/arcade.svg" alt="Galaga Cyber-Arcade"/>
 
 <p align="center">
-  <img width="96%" src="./assets/stats/galaga-top.svg" alt="Galaga Arcade Console HUD"/><br/><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph-dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph.svg"><img width="96%" alt="Galaga contribution graph" src="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph-dark.svg"></picture><br/><img width="96%" src="./assets/frames/galaga-bottom.svg" alt="Galaga Arcade Control Deck"/>
+  <a href="https://github.com/RotnoDas">
+    <img width="96%" src="./assets/stats/contribution-arcade.svg" alt="Galaga Cyber-Arcade Contribution Battle"/>
+  </a>
 </p>
 
 <br/>

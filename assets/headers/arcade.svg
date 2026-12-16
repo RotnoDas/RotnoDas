@@ -25,5 +25,5 @@
   <text x="415" y="18" text-anchor="middle" fill="#00E5FF" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" letter-spacing="1.2">04 · ACTIVITY ARCADE</text>
 
   <!-- Main Title -->
-  <text x="410" y="52" text-anchor="middle" fill="url(#titleGrad)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="800" letter-spacing="0.4">Galaga Contribution Graph</text>
+  <text x="410" y="52" text-anchor="middle" fill="url(#titleGrad)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="800" letter-spacing="0.4">Galaga Cyber-Arcade</text>
 </svg>

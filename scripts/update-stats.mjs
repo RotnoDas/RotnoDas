@@ -495,57 +495,336 @@ function makeAnalyticsDashboard({
 `;
 }
 
-function makeGalagaTopHud({ totalContributions, activeDays, longestStreak }) {
+function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStreak }) {
   const score = String(totalContributions).padStart(6, "0");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="52" viewBox="0 0 820 52" role="img" aria-label="Galaga Contribution Arcade HUD — Score ${totalContributions}">
+
+  // Organize real days into Sunday-aligned weeks (up to 53 weeks)
+  const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
+  const weeks = [];
+  let currentWeek = new Array(7).fill(null);
+  for (const d of sorted) {
+    const dt = new Date(`${d.date}T00:00:00Z`);
+    const dow = dt.getUTCDay();
+    if (dow === 0 && currentWeek.some((c) => c !== null)) {
+      weeks.push(currentWeek);
+      currentWeek = new Array(7).fill(null);
+    }
+    currentWeek[dow] = d;
+  }
+  if (currentWeek.some((c) => c !== null)) weeks.push(currentWeek);
+  const grid = weeks.slice(-53);
+  const numWeeks = grid.length;
+
+  // Grid geometry inside 820x336 arcade viewport
+  const cellW = 10.6;
+  const cellH = 10.6;
+  const pitchX = 13.75;
+  const pitchY = 14.5;
+  const gridW = (numWeeks - 1) * pitchX + cellW;
+  const startX = Math.round((820 - gridW) / 2);
+  const startY = 98;
+
+  function blockStyle(count) {
+    if (count <= 0) return { fill: "#101724", stroke: "#1B2638", glow: false };
+    if (count <= 2) return { fill: "#818CF8", stroke: "#A5B4FC", glow: false };
+    if (count <= 5) return { fill: "#22D3EE", stroke: "#67E8F9", glow: false };
+    if (count <= 12) return { fill: "#10DC86", stroke: "#6EE7B7", glow: true };
+    return { fill: "#6EE7B7", stroke: "#ECFDF5", glow: true };
+  }
+
+  // Pick 6 real active target columns distributed across the 52-week battlefield
+  const colPeaks = [];
+  for (let w = 0; w < numWeeks; w++) {
+    let best = null;
+    for (let d = 0; d < 7; d++) {
+      const c = grid[w][d];
+      if (c && c.count > 0 && (!best || c.count > best.count)) {
+        best = { w, d, count: c.count, cx: startX + w * pitchX + cellW / 2, cy: startY + d * pitchY + cellH / 2 };
+      }
+    }
+    if (best) colPeaks.push(best);
+  }
+
+  // Partition timeline into 6 zones and pick the strongest real target in each zone
+  const targets = [];
+  for (let z = 0; z < 6; z++) {
+    const lo = Math.floor((z * numWeeks) / 6);
+    const hi = Math.floor(((z + 1) * numWeeks) / 6);
+    const zoneBest = colPeaks
+      .filter((p) => p.w >= lo && p.w < hi)
+      .sort((a, b) => b.count - a.count)[0];
+    if (zoneBest) targets.push(zoneBest);
+  }
+  if (targets.length === 0) {
+    targets.push({ w: 26, d: 3, count: 10, cx: 410, cy: startY + 3 * pitchY + cellH / 2 });
+  }
+  const targetSet = new Set(targets.map((t) => `${t.w}-${t.d}`));
+
+  // Scrolling 2-layer parallax starfield
+  let starsSvg = "";
+  for (let i = 0; i < 36; i++) {
+    const sx = 24 + ((i * 211 + 37) % 772);
+    const sy0 = 56 + ((i * 79) % 210);
+    const r = (i % 5 === 0 ? 1.35 : i % 3 === 0 ? 0.95 : 0.6).toFixed(2);
+    const col = i % 7 === 0 ? "#67E8F9" : i % 11 === 0 ? "#F472B6" : "#E2E8F0";
+    const dur = (i % 2 === 0 ? 7 + (i % 5) * 1.4 : 11 + (i % 4) * 1.6).toFixed(1);
+    const op = i % 3 === 0 ? "0.65" : "0.35";
+    starsSvg += `<circle cx="${sx}" cy="${sy0}" r="${r}" fill="${col}" opacity="${op}"><animate attributeName="cy" values="54;286" dur="${dur}s" begin="-${((i * 1.3) % Number(dur)).toFixed(1)}s" repeatCount="indefinite"/></circle>`;
+  }
+
+  // Render real 52x7 neon contribution blocks
+  let gridSvg = "";
+  for (let w = 0; w < numWeeks; w++) {
+    for (let d = 0; d < 7; d++) {
+      const cell = grid[w][d];
+      const count = cell ? cell.count : 0;
+      const x = startX + w * pitchX;
+      const y = startY + d * pitchY;
+      const st = blockStyle(count);
+      const isTargeted = targetSet.has(`${w}-${d}`);
+      if (st.glow) {
+        gridSvg += `<rect x="${(x - 1).toFixed(1)}" y="${(y - 1).toFixed(1)}" width="${(cellW + 2).toFixed(1)}" height="${(cellH + 2).toFixed(1)}" rx="3.4" fill="${st.fill}" fill-opacity="0.22"/>`;
+      }
+      gridSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cellW}" height="${cellH}" rx="2.6" fill="${st.fill}" stroke="${st.stroke}" stroke-opacity="${count > 0 ? (isTargeted ? "0.95" : "0.45") : "0.55"}" stroke-width="${isTargeted ? "0.95" : "0.65"}"/>`;
+      if (count >= 13) {
+        gridSvg += `<rect x="${(x + 2.8).toFixed(1)}" y="${(y + 2.8).toFixed(1)}" width="5" height="5" rx="1.2" fill="#ECFDF5" fill-opacity="0.7"/>`;
+      }
+    }
+  }
+
+  // Choreograph 18s Starfighter strafe + twin plasma laser fire + shockwave impact + floating score popups
+  const totalDur = 18;
+  const n = targets.length;
+  const shipXValues = [];
+  const shipKeyTimes = [];
+  let fxSvg = "";
+
+  for (let i = 0; i < n; i++) {
+    const t = targets[i];
+    const segStart = i / n;
+    const arrive = segStart + 0.35 / n;
+    const depart = segStart + 0.88 / n;
+    if (i === 0) {
+      shipXValues.push(t.cx.toFixed(1));
+      shipKeyTimes.push("0");
+    } else {
+      shipXValues.push(t.cx.toFixed(1));
+      shipKeyTimes.push(arrive.toFixed(4));
+    }
+    shipXValues.push(t.cx.toFixed(1));
+    shipKeyTimes.push(depart.toFixed(4));
+
+    // Synchronized double-tap twin laser salvo + impact shockwave + floating score popup
+    const fireStart = i === 0 ? 0.02 / n : arrive + 0.02 / n;
+    const hitTime = fireStart + 0.16 / n;
+    const fire2Start = hitTime + 0.05 / n;
+    const hit2Time = fire2Start + 0.15 / n;
+    const burstEnd = Math.min(0.995, hit2Time + 0.28 / n);
+    const ktLaser1 = `0;${Math.max(0.001, fireStart - 0.003).toFixed(4)};${fireStart.toFixed(4)};${hitTime.toFixed(4)};${Math.min(0.998, hitTime + 0.005).toFixed(4)};1`;
+    const ktLaser2 = `0;${Math.max(0.001, fire2Start - 0.003).toFixed(4)};${fire2Start.toFixed(4)};${hit2Time.toFixed(4)};${Math.min(0.998, hit2Time + 0.005).toFixed(4)};1`;
+    const ktBurst = `0;${Math.max(0.001, hitTime - 0.003).toFixed(4)};${hitTime.toFixed(4)};${burstEnd.toFixed(4)};${Math.min(0.999, burstEnd + 0.004).toFixed(4)};1`;
+
+    const lx1 = (t.cx - 8).toFixed(1);
+    const lx2 = (t.cx + 8).toFixed(1);
+    const hitY = (t.cy + 4).toFixed(1);
+
+    fxSvg += `
+    <!-- Target ${i + 1}: Twin Plasma Laser Salvo (Shot 1 & Shot 2) -->
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="${ktLaser1}" dur="${totalDur}s" repeatCount="indefinite"/>
+      <rect x="${lx1}" y="226" width="2.8" height="20" rx="1.4" fill="url(#laserGrad)">
+        <animate attributeName="y" values="226;226;226;${hitY};${hitY};226" keyTimes="${ktLaser1}" dur="${totalDur}s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="${lx2}" y="226" width="2.8" height="20" rx="1.4" fill="url(#laserGrad)">
+        <animate attributeName="y" values="226;226;226;${hitY};${hitY};226" keyTimes="${ktLaser1}" dur="${totalDur}s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="${ktLaser2}" dur="${totalDur}s" repeatCount="indefinite"/>
+      <rect x="${lx1}" y="226" width="2.8" height="20" rx="1.4" fill="url(#laserGrad)">
+        <animate attributeName="y" values="226;226;226;${hitY};${hitY};226" keyTimes="${ktLaser2}" dur="${totalDur}s" repeatCount="indefinite"/>
+      </rect>
+      <rect x="${lx2}" y="226" width="2.8" height="20" rx="1.4" fill="url(#laserGrad)">
+        <animate attributeName="y" values="226;226;226;${hitY};${hitY};226" keyTimes="${ktLaser2}" dur="${totalDur}s" repeatCount="indefinite"/>
+      </rect>
+    </g>
+
+    <!-- Target ${i + 1}: Neon Shockwave Ring + Floating Score Popup (+${t.count}) -->
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;0;0;0" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+      <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="4" fill="none" stroke="#6EE7B7" stroke-width="2">
+        <animate attributeName="r" values="4;4;6;22;22;4" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="3" fill="#00E5FF" fill-opacity="0.7">
+        <animate attributeName="r" values="3;3;4;13;13;3" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+      </circle>
+      <text x="${t.cx.toFixed(1)}" y="${(t.cy - 8).toFixed(1)}" text-anchor="middle" fill="#FDE047" font-family="${MONO}" font-size="11.5" font-weight="800">
+        +${t.count}
+        <animate attributeName="y" values="${(t.cy - 6).toFixed(1)};${(t.cy - 6).toFixed(1)};${(t.cy - 8).toFixed(1)};${(t.cy - 28).toFixed(1)};${(t.cy - 28).toFixed(1)};${(t.cy - 6).toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+      </text>
+    </g>`;
+  }
+  // Close loop seamlessly back to Target 0
+  shipXValues.push(targets[0].cx.toFixed(1));
+  shipKeyTimes.push("1");
+
+  const splineCount = shipKeyTimes.length - 1;
+  const shipSplines = Array(splineCount).fill("0.42 0 0.58 1").join(";");
+  const shipTranslateValues = shipXValues.map((x) => `${x} 248`).join(";");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="336" viewBox="0 0 820 336" role="img" aria-label="Galaga Cyber-Arcade Contribution Battle — Score ${totalContributions}">
   <defs>
-    <linearGradient id="hudBg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#161E2C"/>
-      <stop offset="78%" stop-color="#0C111B"/>
-      <stop offset="100%" stop-color="#000000"/>
+    <linearGradient id="cabBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B15"/>
+      <stop offset="50%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#04070E"/>
     </linearGradient>
-    <linearGradient id="neonRule" x1="0%" y1="0%" x2="100%" y2="0%">
+    <linearGradient id="hudTopBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#172030"/>
+      <stop offset="100%" stop-color="#0B111C"/>
+    </linearGradient>
+    <linearGradient id="hudBotBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0A101A"/>
+      <stop offset="100%" stop-color="#141C2B"/>
+    </linearGradient>
+    <radialGradient id="arcadePink" cx="14%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#EC4899" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#04070E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="arcadeCyan" cx="86%" cy="74%" r="52%">
       <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.15"/>
-      <stop offset="30%" stop-color="#00E5FF" stop-opacity="0.75"/>
-      <stop offset="55%" stop-color="#A78BFA" stop-opacity="0.8"/>
-      <stop offset="80%" stop-color="#10DC86" stop-opacity="0.75"/>
-      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#04070E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cabRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#A78BFA" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.55"/>
     </linearGradient>
+    <linearGradient id="neonDivider" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.1"/>
+      <stop offset="28%" stop-color="#00E5FF" stop-opacity="0.75"/>
+      <stop offset="52%" stop-color="#EC4899" stop-opacity="0.7"/>
+      <stop offset="76%" stop-color="#10DC86" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="laserGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.1"/>
+    </linearGradient>
+    <linearGradient id="railGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#00E5FF" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#10DC86" stop-opacity="0.55"/>
+      <stop offset="80%" stop-color="#A78BFA" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="crtLines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#FFFFFF" fill-opacity="0.032"/>
+    </pattern>
+    <clipPath id="cabClip"><rect x="8" y="6" width="804" height="324" rx="20"/></clipPath>
+    <clipPath id="arenaClip"><rect x="8" y="54" width="804" height="234"/></clipPath>
   </defs>
 
-  <path d="M 0.75 16 Q 0.75 0.75 16 0.75 L 804 0.75 Q 819.25 0.75 819.25 16 L 819.25 52 L 0.75 52 Z" fill="url(#hudBg)" stroke="#283548" stroke-width="1.15"/>
-  <rect x="1" y="50.5" width="818" height="1.5" fill="url(#neonRule)"/>
+  <!-- Unified Illuminated Dark-Glass Arcade Cabinet -->
+  <g clip-path="url(#cabClip)">
+    <rect x="8" y="6" width="804" height="324" fill="url(#cabBg)"/>
+    <rect x="8" y="6" width="804" height="324" fill="url(#arcadePink)"/>
+    <rect x="8" y="6" width="804" height="324" fill="url(#arcadeCyan)"/>
 
-  <!-- Arcade Cabinet LEDs -->
-  <circle cx="22" cy="25" r="4" fill="#FF5F56"/>
-  <circle cx="36" cy="25" r="4" fill="#FFBD2E"/>
-  <circle cx="50" cy="25" r="4" fill="#10DC86"/>
+    <!-- Top Integrated HUD Bar -->
+    <rect x="8" y="6" width="804" height="48" fill="url(#hudTopBg)"/>
+    <rect x="8" y="53" width="804" height="1.5" fill="url(#neonDivider)"/>
 
-  <!-- Mini Pixel Galaga Fighter -->
-  <g transform="translate(68, 16)">
-    <rect x="7" y="0" width="2" height="4" fill="#E6EDF3"/>
-    <rect x="5" y="4" width="6" height="4" fill="#E6EDF3"/>
-    <rect x="2" y="8" width="12" height="4" fill="#E6EDF3"/>
-    <rect x="0" y="10" width="3" height="6" fill="#58A6FF"/>
-    <rect x="13" y="10" width="3" height="6" fill="#58A6FF"/>
-    <rect x="6" y="7" width="4" height="3" fill="#FF4B4B"/>
-    <rect x="4" y="12" width="2" height="3" fill="#FF4B4B"/>
-    <rect x="10" y="12" width="2" height="3" fill="#FF4B4B"/>
+    <!-- Playfield Starfield + Subtle CRT Scanlines -->
+    <g clip-path="url(#arenaClip)">
+      ${starsSvg}
+      <rect x="8" y="54" width="804" height="234" fill="url(#crtLines)"/>
+
+      <!-- Cruising Upper-Lane Neon Magenta Boss UFO Drone -->
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="100 68;710 68;100 68" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="14s" repeatCount="indefinite"/>
+        <ellipse cx="0" cy="4" rx="22" ry="5.5" fill="#EC4899" fill-opacity="0.16"/>
+        <path d="M -13 2 Q 0 -9 13 2 Z" fill="#A78BFA" fill-opacity="0.7" stroke="#E9D5FF" stroke-width="0.9"/>
+        <ellipse cx="0" cy="3" rx="17" ry="4.5" fill="#1E1B4B" stroke="#EC4899" stroke-width="1.2"/>
+        <circle cx="-8" cy="3" r="1.7" fill="#00E5FF"><animate attributeName="opacity" values="1;0.2;1" dur="0.7s" repeatCount="indefinite"/></circle>
+        <circle cx="0" cy="3.5" r="1.7" fill="#FDE047"><animate attributeName="opacity" values="0.2;1;0.2" dur="0.7s" repeatCount="indefinite"/></circle>
+        <circle cx="8" cy="3" r="1.7" fill="#10DC86"><animate attributeName="opacity" values="1;0.2;1" dur="0.7s" repeatCount="indefinite"/></circle>
+      </g>
+
+      <!-- Real 52x7 Neon Contribution Matrix -->
+      ${gridSvg}
+
+      <!-- Synchronized Laser Shots, Impact Shockwaves & Floating Score Popups -->
+      ${fxSvg}
+
+      <!-- Bottom Neon Plasma Flight Rail -->
+      <rect x="44" y="269" width="732" height="1.6" fill="url(#railGrad)"/>
+
+      <!-- Custom Sleek Glowing Cyber-Starfighter -->
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="${shipTranslateValues}" keyTimes="${shipKeyTimes.join(";")}" calcMode="spline" keySplines="${shipSplines}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <!-- Ambient Ship Plasma Aura -->
+        <ellipse cx="0" cy="4" rx="24" ry="12" fill="#00E5FF" fill-opacity="0.12"/>
+        <!-- Twin Flickering Plasma Thrusters -->
+        <polygon points="-8,11 -4,11 -6,21" fill="#00E5FF" opacity="0.85">
+          <animate attributeName="points" values="-8,11 -4,11 -6,21;-8,11 -4,11 -6,16;-8,11 -4,11 -6,22;-8,11 -4,11 -6,21" dur="0.28s" repeatCount="indefinite"/>
+        </polygon>
+        <polygon points="4,11 8,11 6,21" fill="#10DC86" opacity="0.85">
+          <animate attributeName="points" values="4,11 8,11 6,21;4,11 8,11 6,16;4,11 8,11 6,22;4,11 8,11 6,21" dur="0.28s" repeatCount="indefinite"/>
+        </polygon>
+        <!-- Wing Laser Cannons -->
+        <rect x="-11.5" y="-12" width="2.4" height="11" rx="1" fill="#00E5FF"/>
+        <rect x="9.1" y="-12" width="2.4" height="11" rx="1" fill="#00E5FF"/>
+        <!-- Swept Starfighter Wings -->
+        <polygon points="0,-16 -17,8 -10,11 -4,6 4,6 10,11 17,8" fill="#1E293B" stroke="#60D5FF" stroke-width="1.2" stroke-linejoin="round"/>
+        <!-- Central Hull & Glowing Cockpit -->
+        <polygon points="0,-18 -5,8 0,11 5,8" fill="#E2E8F0"/>
+        <polygon points="0,-10 -2.6,1 0,4 2.6,1" fill="#EC4899"/>
+      </g>
+    </g>
+
+    <!-- Bottom Integrated Control Deck -->
+    <rect x="8" y="288" width="804" height="42" fill="url(#hudBotBg)"/>
+    <rect x="8" y="288" width="804" height="1.2" fill="url(#neonDivider)" opacity="0.6"/>
   </g>
 
-  <text x="95" y="29" fill="#00E5FF" font-family="${MONO}" font-size="11.5" font-weight="700" letter-spacing="1">1UP · ROTNODAS</text>
+  <!-- Crisp Outer Neon Cabinet Border -->
+  <rect x="8.7" y="6.7" width="802.6" height="322.6" rx="19.3" fill="none" stroke="url(#cabRim)" stroke-width="1.25"/>
 
-  <!-- Center Live Arcade Telemetry -->
-  <text x="342" y="29" text-anchor="middle" fill="#7D8590" font-family="${MONO}" font-size="10.5" font-weight="700" letter-spacing="0.8">HIGH SCORE</text>
-  <text x="415" y="29" text-anchor="middle" fill="#F5C542" font-family="${MONO}" font-size="12.5" font-weight="800" letter-spacing="1.4">${score}</text>
-  <text x="530" y="29" text-anchor="middle" fill="#9FB0C3" font-family="${MONO}" font-size="10.5" font-weight="600" letter-spacing="0.8">STREAK ${longestStreak}D · ${activeDays}D ACTIVE</text>
+  <!-- Top HUD Content -->
+  <circle cx="30" cy="30" r="4" fill="#FF5F56"/>
+  <circle cx="44" cy="30" r="4" fill="#FFBD2E"/>
+  <circle cx="58" cy="30" r="4" fill="#10DC86"/>
+  <text x="78" y="34" fill="#00E5FF" font-family="${MONO}" font-size="11.5" font-weight="700" letter-spacing="1">1UP · ROTNODAS</text>
 
-  <!-- Right Blinking Live Badge -->
-  <rect x="698" y="13.5" width="104" height="23" rx="11.5" fill="#10DC86" fill-opacity="0.12" stroke="#10DC86" stroke-opacity="0.45" stroke-width="1"/>
-  <circle cx="712" cy="25" r="3.2" fill="#10DC86">
-    <animate attributeName="opacity" values="1;0.2;1" dur="1.4s" repeatCount="indefinite"/>
+  <text x="326" y="34" text-anchor="middle" fill="#7D8590" font-family="${MONO}" font-size="10.2" font-weight="700" letter-spacing="0.8">HIGH SCORE</text>
+  <text x="398" y="34" text-anchor="middle" fill="#FDE047" font-family="${MONO}" font-size="13" font-weight="800" letter-spacing="1.5">${score}</text>
+  <text x="518" y="34" text-anchor="middle" fill="#9FB0C3" font-family="${MONO}" font-size="10.2" font-weight="600" letter-spacing="0.8">STREAK ${longestStreak}D · ${activeDays} ACTIVE</text>
+
+  <!-- Right 3 Mini Neon Ship Lives + Stage Tag -->
+  <g transform="translate(684, 24)">
+    <polygon points="6,0 0,10 6,8 12,10" fill="#00E5FF"/>
+    <polygon points="22,0 16,10 22,8 28,10" fill="#10DC86"/>
+    <polygon points="38,0 32,10 38,8 44,10" fill="#A78BFA"/>
+  </g>
+  <text x="794" y="34" text-anchor="end" fill="#8EA2BA" font-family="${MONO}" font-size="10.2" font-weight="700" letter-spacing="0.8">STAGE 52W</text>
+
+  <!-- Bottom Control Deck Content -->
+  <text x="28" y="313" fill="#7D8590" font-family="${MONO}" font-size="10" font-weight="700" letter-spacing="0.7">ENERGY</text>
+  <rect x="86" y="304.5" width="11" height="11" rx="2.6" fill="#101724" stroke="#263449" stroke-width="0.8"/>
+  <rect x="102" y="304.5" width="11" height="11" rx="2.6" fill="#818CF8"/>
+  <rect x="118" y="304.5" width="11" height="11" rx="2.6" fill="#22D3EE"/>
+  <rect x="134" y="304.5" width="11" height="11" rx="2.6" fill="#10DC86"/>
+  <rect x="150" y="304.5" width="11" height="11" rx="2.6" fill="#6EE7B7"/>
+  <text x="170" y="313" fill="#7D8590" font-family="${MONO}" font-size="9.8" font-weight="700">MAX</text>
+
+  <text x="410" y="313" text-anchor="middle" fill="#9FB0C3" font-family="${MONO}" font-size="10.2" font-weight="600" letter-spacing="0.9">CYBER-GALAGA MK-V  ·  365-DAY BATTLEFIELD</text>
+
+  <circle cx="668" cy="309.5" r="3.2" fill="#10DC86">
+    <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
   </circle>
-  <text x="756" y="28.8" text-anchor="middle" fill="#10DC86" font-family="${MONO}" font-size="10" font-weight="700" letter-spacing="0.8">LIVE ARCADE</text>
+  <text x="794" y="313" text-anchor="end" fill="#8EA2BA" font-family="${MONO}" font-size="10" font-weight="600" letter-spacing="0.6">AUTO-SYNC · DAILY</text>
 </svg>
 `;
 }
@@ -999,13 +1278,14 @@ async function main() {
   });
   fs.writeFileSync(path.join(OUT_DIR, "github-analytics.svg"), dashboardSvg, "utf8");
 
-  // 3. Write Live Galaga Arcade Top HUD SVG
-  const galagaTopSvg = makeGalagaTopHud({
+  // 3. Write Bespoke Galaga Cyber-Arcade Contribution Battle SVG
+  const arcadeSvg = makeCyberArcadeGame({
+    days: contribData?.days || [],
     totalContributions,
     activeDays: analyzed.activeDays,
     longestStreak: analyzed.longestStreak,
   });
-  fs.writeFileSync(path.join(OUT_DIR, "galaga-top.svg"), galagaTopSvg, "utf8");
+  fs.writeFileSync(path.join(OUT_DIR, "contribution-arcade.svg"), arcadeSvg, "utf8");
 
   // 4. Write Bespoke Isometric 3D Contribution Landscape SVG
   const contrib3dSvg = makeContribution3DLandscape({
