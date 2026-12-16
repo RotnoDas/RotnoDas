@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="28" viewBox="0 0 248 28" role="img" aria-label="rotnochandradas.vercel.app">
+  <defs>
+    <linearGradient id="uGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10DC86" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#00E5FF" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="tGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#10DC86"/>
+    </linearGradient>
+  </defs>
+  <text x="6" y="17.5" fill="url(#tGrad)" font-family="Georgia, 'Palatino Linotype', 'Times New Roman', serif" font-style="italic" font-size="14.5" font-weight="700" letter-spacing="0.25">rotnochandradas.vercel.app</text>
+  <text x="234" y="16.5" fill="#10DC86" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700">↗</text>
+  <rect x="6" y="22.5" width="234" height="1.5" rx="0.75" fill="url(#uGrad)"/>
+</svg>

@@ -571,61 +571,90 @@ function makeContribution3DLandscape({ days, totalContributions, activeDays, pea
   const grid = weeks.slice(-53);
   const numWeeks = grid.length;
 
-  // Isometric projection parameters (fitted inside 804x396 dark-glass viewport)
+  // Dramatic steeper-angle isometric projection for immersive floating crystal skyline
   const wx = 11.4;
-  const wy = 3.15;
-  const dx = -12.2;
-  const dy = 5.1;
+  const wy = 3.25;
+  const dx = -12.8;
+  const dy = 5.45;
 
-  // Center the 53x7 parallelogram cleanly inside x=[8..812]
-  const minRelX = 6 * dx; // -73.2
-  const maxRelX = (numWeeks - 1) * wx; // ~592.8
+  const minRelX = 6 * dx;
+  const maxRelX = (numWeeks - 1) * wx;
   const spanX = maxRelX - minRelX;
   const originX = 410 - spanX / 2 - minRelX;
-  const originY = 128;
+  const originY = 148;
 
   const project = (w, d) => ({
     x: originX + w * wx + d * dx,
     y: originY + w * wy + d * dy,
   });
 
-  // Base holographic plinth corners
-  const p0 = project(-0.85, -0.85);
-  const p1 = project(numWeeks - 0.15, -0.85);
-  const p2 = project(numWeeks - 0.15, 6.85);
-  const p3 = project(-0.85, 6.85);
-  const plinthDepth = 10;
-
-  const plinthSvg = `
-  <!-- Holographic 3D Base Plinth -->
-  <polygon points="${p3.x.toFixed(1)},${(p3.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4 + plinthDepth).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + 4 + plinthDepth).toFixed(1)}" fill="#0C1320" stroke="#1E2B3E" stroke-width="0.9"/>
-  <polygon points="${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4 + plinthDepth).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4 + plinthDepth).toFixed(1)}" fill="#080D16" stroke="#1B2638" stroke-width="0.9"/>
-  <polygon points="${p0.x.toFixed(1)},${(p0.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + 4).toFixed(1)}" fill="#0E1523" stroke="url(#plinthRim)" stroke-width="1.2"/>`;
-
-  // Color palette by contribution tier (Top, Left-Front, Right-Front)
-  function tierPalette(count) {
-    if (count <= 0) return { top: "#182130", left: "#111824", right: "#0C111B", stroke: "#202B3D" };
-    if (count <= 2) return { top: "#3B82F6", left: "#2563EB", right: "#1D4ED8", stroke: "#60A5FA" };
-    if (count <= 5) return { top: "#22D3EE", left: "#06B6D4", right: "#0284C7", stroke: "#67E8F9" };
-    if (count <= 12) return { top: "#10DC86", left: "#059669", right: "#047857", stroke: "#6EE7B7" };
-    return { top: "#6EE7B7", left: "#10DC86", right: "#0D9488", stroke: "#CCFBF1" };
+  // Deterministic deep-space starfield (42 stars with gentle staggered twinkle)
+  let starsSvg = "";
+  for (let i = 0; i < 42; i++) {
+    const sx = 26 + ((i * 197 + 43) % 768);
+    const sy = 56 + ((i * 113 + 29) % 306);
+    const r = (i % 5 === 0 ? 1.25 : i % 3 === 0 ? 0.9 : 0.6).toFixed(2);
+    const col = i % 7 === 0 ? "#67E8F9" : i % 11 === 0 ? "#C4B5FD" : "#E2E8F0";
+    const dur = (2.8 + (i % 6) * 0.7).toFixed(1);
+    const begin = ((i % 9) * 0.4).toFixed(1);
+    const baseOp = i % 4 === 0 ? "0.65" : "0.35";
+    starsSvg += `<circle cx="${sx}" cy="${sy}" r="${r}" fill="${col}" opacity="${baseOp}"><animate attributeName="opacity" values="${baseOp};0.1;${baseOp}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></circle>`;
   }
 
-  const vx1 = wx * 0.43;
-  const vy1 = wy * 0.43;
-  const vx2 = dx * 0.43;
-  const vy2 = dy * 0.43;
+  // Subtle perspective holographic floor grid beneath the floating island
+  const p0 = project(-1.0, -1.0);
+  const p1 = project(numWeeks, -1.0);
+  const p2 = project(numWeeks, 7.0);
+  const p3 = project(-1.0, 7.0);
+  const shadowOffsetY = 26;
+  const plinthDepth = 13;
+
+  // Holographic deck grid lines on the plinth surface
+  let deckGridSvg = "";
+  for (let w = 0; w <= numWeeks; w += 4) {
+    const a = project(w - 0.5, -0.5);
+    const b = project(w - 0.5, 6.5);
+    deckGridSvg += `<line x1="${a.x.toFixed(1)}" y1="${(a.y + 4).toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${(b.y + 4).toFixed(1)}" stroke="#00E5FF" stroke-opacity="0.09" stroke-width="0.7"/>`;
+  }
+  for (let d = 0; d <= 7; d++) {
+    const a = project(-0.5, d - 0.5);
+    const b = project(numWeeks - 0.5, d - 0.5);
+    deckGridSvg += `<line x1="${a.x.toFixed(1)}" y1="${(a.y + 4).toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${(b.y + 4).toFixed(1)}" stroke="#A78BFA" stroke-opacity="0.09" stroke-width="0.7"/>`;
+  }
+
+  const plinthSvg = `
+  <!-- Floating Neon Under-Glow Shadow -->
+  <polygon points="${p0.x.toFixed(1)},${(p0.y + shadowOffsetY).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + shadowOffsetY).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + shadowOffsetY).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + shadowOffsetY).toFixed(1)}" fill="url(#underGlow)" opacity="0.55"/>
+
+  <!-- Translucent Floating Glass Slab -->
+  <polygon points="${p3.x.toFixed(1)},${(p3.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4 + plinthDepth).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + 4 + plinthDepth).toFixed(1)}" fill="url(#slabLeft)" stroke="#1E3552" stroke-width="0.9"/>
+  <polygon points="${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4 + plinthDepth).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4 + plinthDepth).toFixed(1)}" fill="url(#slabRight)" stroke="#172A42" stroke-width="0.9"/>
+  <polygon points="${p0.x.toFixed(1)},${(p0.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + 4).toFixed(1)}" fill="#0A1220" fill-opacity="0.92" stroke="url(#holoRim)" stroke-width="1.35"/>
+  ${deckGridSvg}`;
+
+  function tierIds(count) {
+    if (count <= 0) return { tier: 0, top: "#141D2E", left: "#0E1522", right: "#0A0F1A", stroke: "#1F2D42", spine: null };
+    if (count <= 2) return { tier: 1, top: "#818CF8", left: "url(#t1L)", right: "url(#t1R)", stroke: "#C7D2FE", spine: "#A5B4FC" };
+    if (count <= 5) return { tier: 2, top: "#22D3EE", left: "url(#t2L)", right: "url(#t2R)", stroke: "#A5F3FC", spine: "#67E8F9" };
+    if (count <= 12) return { tier: 3, top: "#10DC86", left: "url(#t3L)", right: "url(#t3R)", stroke: "#A7F3D0", spine: "#6EE7B7" };
+    return { tier: 4, top: "#A7F3D0", left: "url(#t4L)", right: "url(#t4R)", stroke: "#ECFDF5", spine: "#FFFFFF" };
+  }
+
+  const vx1 = wx * 0.42;
+  const vy1 = wy * 0.42;
+  const vx2 = dx * 0.42;
+  const vy2 = dy * 0.42;
 
   let barsSvg = "";
-  let bestDay = { count: 0, x: 410, y: 120, date: "" };
+  const allActive = [];
 
   for (let w = 0; w < numWeeks; w++) {
     for (let d = 0; d < 7; d++) {
       const cell = grid[w][d];
       const count = cell ? cell.count : 0;
       const { x: cx, y: cy } = project(w, d);
-      const h = count <= 0 ? 3.5 : Math.min(72, 11 + Math.pow(count, 0.62) * 11.5);
-      const pal = tierPalette(count);
+      const h = count <= 0 ? 3 : Math.min(82, 12 + Math.pow(count, 0.64) * 12.5);
+      const pal = tierIds(count);
 
       const b0x = cx - vx1 - vx2, b0y = cy - vy1 - vy2;
       const b1x = cx + vx1 - vx2, b1y = cy + vy1 - vy2;
@@ -637,17 +666,36 @@ function makeContribution3DLandscape({ days, totalContributions, activeDays, pea
       const t2y = b2y - h;
       const t3y = b3y - h;
 
-      if (count > bestDay.count) {
-        bestDay = { count, x: cx, y: cy - h, date: cell?.date || "" };
+      if (count > 0) {
+        allActive.push({ count, x: cx, y: cy - h, baseY: cy, date: cell?.date || "", tier: pal.tier });
       }
 
-      const strokeAttr = count > 0 ? ` stroke="${pal.stroke}" stroke-opacity="0.32" stroke-width="0.55"` : ` stroke="${pal.stroke}" stroke-opacity="0.45" stroke-width="0.45"`;
+      const topStroke = count > 0 ? ` stroke="${pal.stroke}" stroke-opacity="0.72" stroke-width="0.65"` : ` stroke="${pal.stroke}" stroke-opacity="0.4" stroke-width="0.45"`;
 
       barsSvg += `<polygon points="${b3x.toFixed(1)},${b3y.toFixed(1)} ${b2x.toFixed(1)},${b2y.toFixed(1)} ${b2x.toFixed(1)},${t2y.toFixed(1)} ${b3x.toFixed(1)},${t3y.toFixed(1)}" fill="${pal.left}"/>`;
       barsSvg += `<polygon points="${b2x.toFixed(1)},${b2y.toFixed(1)} ${b1x.toFixed(1)},${b1y.toFixed(1)} ${b1x.toFixed(1)},${t1y.toFixed(1)} ${b2x.toFixed(1)},${t2y.toFixed(1)}" fill="${pal.right}"/>`;
-      barsSvg += `<polygon points="${b0x.toFixed(1)},${t0y.toFixed(1)} ${b1x.toFixed(1)},${t1y.toFixed(1)} ${b2x.toFixed(1)},${t2y.toFixed(1)} ${b3x.toFixed(1)},${t3y.toFixed(1)}" fill="${pal.top}"${strokeAttr}/>`;
+      barsSvg += `<polygon points="${b0x.toFixed(1)},${t0y.toFixed(1)} ${b1x.toFixed(1)},${t1y.toFixed(1)} ${b2x.toFixed(1)},${t2y.toFixed(1)} ${b3x.toFixed(1)},${t3y.toFixed(1)}" fill="${pal.top}"${topStroke}/>`;
+
+      // Luminous vertical crystal edge spine on taller towers
+      if (count >= 4 && pal.spine) {
+        barsSvg += `<line x1="${b2x.toFixed(1)}" y1="${t2y.toFixed(1)}" x2="${b2x.toFixed(1)}" y2="${b2y.toFixed(1)}" stroke="${pal.spine}" stroke-opacity="0.48" stroke-width="0.75"/>`;
+      }
     }
   }
+
+  // Rising soft holographic plasma light beams on the top 4 peak spires
+  const topPeaks = [...allActive].sort((a, b) => b.count - a.count).slice(0, 4);
+  let beamsSvg = "";
+  topPeaks.forEach((pk, idx) => {
+    const beamH = idx === 0 ? 54 : 36;
+    const beamW = idx === 0 ? 6 : 4;
+    const dur = (2.4 + idx * 0.5).toFixed(1);
+    beamsSvg += `
+    <rect x="${(pk.x - beamW / 2).toFixed(1)}" y="${(pk.y - beamH).toFixed(1)}" width="${beamW}" height="${beamH}" fill="url(#beamGrad)" opacity="0.55">
+      <animate attributeName="opacity" values="0.65;0.22;0.65" dur="${dur}s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="${pk.x.toFixed(1)}" cy="${(pk.y - 1).toFixed(1)}" r="${idx === 0 ? 4.5 : 2.8}" fill="#A7F3D0" fill-opacity="0.35"/>`;
+  });
 
   // Month labels cleanly placed along the bottom-front edge (skip partial leading duplicate month at w=0)
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -662,80 +710,142 @@ function makeContribution3DLandscape({ days, totalContributions, activeDays, pea
     if (m !== lastMonth && w < numWeeks - 1) {
       lastMonth = m;
       const pt = project(w, 8.3);
-      monthLabelsSvg += `<text x="${pt.x.toFixed(1)}" y="${pt.y.toFixed(1)}" text-anchor="middle" fill="#7D8590" font-family="${MONO}" font-size="9.2" font-weight="600">${monthNames[m]}</text>`;
+      monthLabelsSvg += `<text x="${pt.x.toFixed(1)}" y="${pt.y.toFixed(1)}" text-anchor="middle" fill="#6E829B" font-family="${MONO}" font-size="9.2" font-weight="600">${monthNames[m]}</text>`;
     }
   }
 
-  // Peak day floating callout beacon
-  const beaconX = Math.min(Math.max(bestDay.x, 96), 720);
-  const beaconY = Math.max(66, bestDay.y - 26);
+  // Primary peak floating holographic callout
+  const bestDay = topPeaks[0] || { count: 0, x: 410, y: 120 };
+  const beaconX = Math.min(Math.max(bestDay.x, 108), 710);
+  const beaconY = Math.max(66, bestDay.y - 44);
   const peakCalloutSvg =
     bestDay.count > 0
       ? `
-  <line x1="${bestDay.x.toFixed(1)}" y1="${(bestDay.y - 4).toFixed(1)}" x2="${bestDay.x.toFixed(1)}" y2="${(beaconY + 18).toFixed(1)}" stroke="#6EE7B7" stroke-opacity="0.65" stroke-dasharray="2 2" stroke-width="1"/>
-  <circle cx="${bestDay.x.toFixed(1)}" cy="${(bestDay.y - 3).toFixed(1)}" r="3.2" fill="#6EE7B7"/>
-  <rect x="${(beaconX - 52).toFixed(1)}" y="${(beaconY - 2).toFixed(1)}" width="104" height="20" rx="10" fill="#0D241E" stroke="#10DC86" stroke-opacity="0.7" stroke-width="1"/>
-  <text x="${beaconX.toFixed(1)}" y="${(beaconY + 11.5).toFixed(1)}" text-anchor="middle" fill="#6EE7B7" font-family="${MONO}" font-size="9.5" font-weight="700">PEAK · ${bestDay.count} / DAY</text>`
+  <line x1="${bestDay.x.toFixed(1)}" y1="${(bestDay.y - 4).toFixed(1)}" x2="${bestDay.x.toFixed(1)}" y2="${(beaconY + 20).toFixed(1)}" stroke="#6EE7B7" stroke-opacity="0.75" stroke-dasharray="2 2" stroke-width="1"/>
+  <circle cx="${bestDay.x.toFixed(1)}" cy="${(bestDay.y - 2).toFixed(1)}" r="2.8" fill="#ECFDF5"/>
+  <rect x="${(beaconX - 58).toFixed(1)}" y="${(beaconY - 2).toFixed(1)}" width="116" height="22" rx="11" fill="#071C19" fill-opacity="0.92" stroke="#10DC86" stroke-opacity="0.8" stroke-width="1.1"/>
+  <text x="${beaconX.toFixed(1)}" y="${(beaconY + 12.2).toFixed(1)}" text-anchor="middle" fill="#A7F3D0" font-family="${MONO}" font-size="9.6" font-weight="700" letter-spacing="0.5">▲ PEAK · ${bestDay.count}/DAY</text>`
       : "";
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="398" viewBox="0 0 820 398" role="img" aria-label="Isometric 3D Contribution Landscape — ${totalContributions} contributions across 52 weeks">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="432" viewBox="0 0 820 432" role="img" aria-label="Holographic 3D Contribution Terrain — ${totalContributions} contributions across 52 weeks">
   <defs>
-    <linearGradient id="isoBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#131B28"/>
-      <stop offset="50%" stop-color="#0C121D"/>
-      <stop offset="100%" stop-color="#090D16"/>
+    <linearGradient id="cosmosBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070D1A"/>
+      <stop offset="50%" stop-color="#0B1325"/>
+      <stop offset="100%" stop-color="#050811"/>
     </linearGradient>
-    <radialGradient id="isoGlowL" cx="14%" cy="18%" r="55%">
-      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    <radialGradient id="nebulaViolet" cx="16%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#3B82F6" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#050811" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="isoGlowR" cx="84%" cy="82%" r="58%">
-      <stop offset="0%" stop-color="#10DC86" stop-opacity="0.15"/>
-      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    <radialGradient id="nebulaCyan" cx="84%" cy="76%" r="58%">
+      <stop offset="0%" stop-color="#10DC86" stop-opacity="0.18"/>
+      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#050811" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="plinthRim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#58A6FF" stop-opacity="0.5"/>
-      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.5"/>
+    <linearGradient id="holoRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.8"/>
     </linearGradient>
-    <clipPath id="isoClip"><rect x="8" y="6" width="804" height="386" rx="18"/></clipPath>
+    <linearGradient id="underGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.38"/>
+    </linearGradient>
+    <linearGradient id="slabLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#13223A"/>
+      <stop offset="100%" stop-color="#0A1324"/>
+    </linearGradient>
+    <linearGradient id="slabRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D192B"/>
+      <stop offset="100%" stop-color="#060C18"/>
+    </linearGradient>
+    <!-- Crystal Tower Vertical Gradients (deep glowing base to luminous peak) -->
+    <linearGradient id="t1L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient>
+    <linearGradient id="t1R" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#17153B"/></linearGradient>
+    <linearGradient id="t2L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0C2A4D"/></linearGradient>
+    <linearGradient id="t2R" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#081D38"/></linearGradient>
+    <linearGradient id="t3L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#10DC86"/><stop offset="100%" stop-color="#064E3B"/></linearGradient>
+    <linearGradient id="t3R" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#04392C"/></linearGradient>
+    <linearGradient id="t4L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#5EEAD4"/><stop offset="45%" stop-color="#10DC86"/><stop offset="100%" stop-color="#065F46"/></linearGradient>
+    <linearGradient id="t4R" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="50%" stop-color="#059669"/><stop offset="100%" stop-color="#044736"/></linearGradient>
+    <linearGradient id="beamGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.75"/>
+      <stop offset="55%" stop-color="#00E5FF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lidarSweep" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.16"/>
+      <stop offset="85%" stop-color="#6EE7B7" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="spectrumBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#182130"/>
+      <stop offset="25%" stop-color="#6366F1"/>
+      <stop offset="52%" stop-color="#22D3EE"/>
+      <stop offset="78%" stop-color="#10DC86"/>
+      <stop offset="100%" stop-color="#A7F3D0"/>
+    </linearGradient>
+    <clipPath id="isoClip"><rect x="8" y="6" width="804" height="420" rx="20"/></clipPath>
   </defs>
 
+  <!-- Deep Space Backdrop + Twinkling Stars -->
   <g clip-path="url(#isoClip)">
-    <rect x="8" y="6" width="804" height="386" fill="url(#isoBg)"/>
-    <rect x="8" y="6" width="804" height="386" fill="url(#isoGlowL)"/>
-    <rect x="8" y="6" width="804" height="386" fill="url(#isoGlowR)"/>
-  </g>
-  <rect x="8.6" y="6.6" width="802.8" height="384.8" rx="17.4" fill="none" stroke="#283548" stroke-width="1.15"/>
+    <rect x="8" y="6" width="804" height="420" fill="url(#cosmosBg)"/>
+    <rect x="8" y="6" width="804" height="420" fill="url(#nebulaViolet)"/>
+    <rect x="8" y="6" width="804" height="420" fill="url(#nebulaCyan)"/>
+    ${starsSvg}
 
-  <!-- Viewport Top Bar -->
-  <circle cx="30" cy="30" r="4.5" fill="#A78BFA"/>
-  <text x="43" y="34.5" fill="#F0F6FC" font-family="${FONT}" font-size="14.5" font-weight="700">Isometric 3D Contribution Terrain</text>
+    <!-- Subtle Animated Holographic LiDAR Scan Wave -->
+    <g opacity="0.75">
+      <polygon points="-140,56 -55,56 -115,380 -200,380" fill="url(#lidarSweep)">
+        <animateTransform attributeName="transform" type="translate" values="0 0;1060 0" dur="9.5s" repeatCount="indefinite"/>
+      </polygon>
+    </g>
+  </g>
+
+  <!-- Outer Glowing Glass Border + Sci-Fi HUD Corner Reticles -->
+  <rect x="8.7" y="6.7" width="802.6" height="418.6" rx="19.3" fill="none" stroke="url(#holoRim)" stroke-opacity="0.45" stroke-width="1.25"/>
+  <path d="M 22 30 V 20 H 32 M 798 30 V 20 H 788 M 22 402 V 412 H 32 M 798 402 V 412 H 788" fill="none" stroke="#00E5FF" stroke-opacity="0.45" stroke-width="1.3" stroke-linecap="round"/>
+
+  <!-- Orbital Top HUD Bar -->
+  <g transform="translate(34, 24)">
+    <circle cx="8" cy="8" r="7" fill="none" stroke="#00E5FF" stroke-opacity="0.45" stroke-width="1"/>
+    <circle cx="8" cy="8" r="2.8" fill="#00E5FF">
+      <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="24" y="12.5" fill="#F0F6FC" font-family="${FONT}" font-size="14.5" font-weight="700" letter-spacing="0.2">Holographic 3D Contribution Terrain</text>
+    <text x="292" y="12" fill="#5D728F" font-family="${MONO}" font-size="9.8" font-weight="600" letter-spacing="1">// LIDAR 52W</text>
+  </g>
 
   <!-- Right Live Telemetry Chips -->
-  <rect x="520" y="19" width="132" height="22" rx="11" fill="#10DC86" fill-opacity="0.12" stroke="#10DC86" stroke-opacity="0.38" stroke-width="1"/>
-  <text x="586" y="33.2" text-anchor="middle" fill="#10DC86" font-family="${MONO}" font-size="9.8" font-weight="700">${totalContributions} CONTRIBUTIONS</text>
+  <rect x="522" y="21" width="130" height="22" rx="11" fill="#10DC86" fill-opacity="0.12" stroke="#10DC86" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="587" y="35.2" text-anchor="middle" fill="#6EE7B7" font-family="${MONO}" font-size="9.6" font-weight="700">${totalContributions} CONTRIBUTIONS</text>
 
-  <rect x="662" y="19" width="132" height="22" rx="11" fill="#A78BFA" fill-opacity="0.12" stroke="#A78BFA" stroke-opacity="0.38" stroke-width="1"/>
-  <text x="728" y="33.2" text-anchor="middle" fill="#C4B5FD" font-family="${MONO}" font-size="9.8" font-weight="700">${activeDays} ACTIVE DAYS</text>
+  <rect x="662" y="21" width="124" height="22" rx="11" fill="#A78BFA" fill-opacity="0.12" stroke="#A78BFA" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="724" y="35.2" text-anchor="middle" fill="#DDD6FE" font-family="${MONO}" font-size="9.6" font-weight="700">${activeDays} ACTIVE DAYS</text>
 
-  <!-- 3D Isometric Cityscape -->
+  <!-- Floating Isometric Crystal Landscape -->
   ${plinthSvg}
   ${barsSvg}
+  ${beamsSvg}
   ${monthLabelsSvg}
   ${peakCalloutSvg}
 
-  <!-- Bottom Elevation Legend -->
-  <line x1="28" y1="354" x2="792" y2="354" stroke="#1D2737" stroke-width="1"/>
-  <text x="30" y="375" fill="#7D8590" font-family="${MONO}" font-size="10" font-weight="600" letter-spacing="0.6">ELEVATION</text>
-  <rect x="106" y="366.5" width="11" height="11" rx="3" fill="#182130" stroke="#2A374C" stroke-width="0.8"/>
-  <rect x="123" y="366.5" width="11" height="11" rx="3" fill="#3B82F6"/>
-  <rect x="140" y="366.5" width="11" height="11" rx="3" fill="#22D3EE"/>
-  <rect x="157" y="366.5" width="11" height="11" rx="3" fill="#10DC86"/>
-  <rect x="174" y="366.5" width="11" height="11" rx="3" fill="#6EE7B7"/>
-  <text x="193" y="375" fill="#7D8590" font-family="${MONO}" font-size="9.8" font-weight="600">PEAK</text>
+  <!-- Bottom Holographic Spectrum Telemetry Bar -->
+  <line x1="34" y1="384" x2="786" y2="384" stroke="#182538" stroke-width="1"/>
 
-  <text x="790" y="375" text-anchor="end" fill="#8B949E" font-family="${MONO}" font-size="10" font-weight="600" letter-spacing="0.6">52-WEEK ISOMETRIC PROJECTION  ·  PEAK MONTH: ${esc(peakMonth.label.toUpperCase())}</text>
+  <text x="34" y="405" fill="#6E829B" font-family="${MONO}" font-size="9.8" font-weight="700" letter-spacing="0.8">SPECTRUM</text>
+  <rect x="106" y="397" width="134" height="8" rx="4" fill="url(#spectrumBar)" stroke="#23334B" stroke-width="0.8"/>
+  <text x="249" y="405" fill="#6EE7B7" font-family="${MONO}" font-size="9.5" font-weight="700">PEAK</text>
+
+  <circle cx="536" cy="401.5" r="3" fill="#00E5FF">
+    <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
+  <text x="546" y="405" fill="#8EA2BA" font-family="${MONO}" font-size="9.8" font-weight="600" letter-spacing="0.6">SCAN ACTIVE · PEAK MONTH: ${esc(peakMonth.label.toUpperCase())}</text>
 </svg>
 `;
 }

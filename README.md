@@ -10,13 +10,6 @@
   <img width="100%" src="./assets/hero-banner.svg" alt="Rotno Chandra Das — Full-Stack Developer, Machine Learning Researcher"/>
 </a>
 
-<!-- ANIMATED LIVE TICKER -->
-<p align="center">
-  <a href="https://rotnochandradas.vercel.app">
-    <img width="100%" src="./assets/live-ticker.svg" alt="Live focus ticker — Full-Stack Developer, Machine Learning Researcher, Explainable AI"/>
-  </a>
-</p>
-
 <!-- PRIMARY PILL LINKS -->
 <p align="center">
   <a href="https://rotnochandradas.vercel.app"><img src="./assets/links/portfolio.svg" alt="Portfolio"/></a>
@@ -51,13 +44,15 @@
 </p>
 
 <p align="center">
-  <sub>
-    <b>EXPLORE</b> &nbsp;·&nbsp;
-    <a href="https://rotnochandradas.vercel.app"><b>rotnochandradas.vercel.app</b></a> &nbsp;·&nbsp;
-    <a href="https://rotnochandradas.vercel.app/projects"><b>Projects</b></a> &nbsp;·&nbsp;
-    <a href="https://rotnochandradas.vercel.app/research"><b>Research Lab</b></a> &nbsp;·&nbsp;
-    <a href="https://rotnochandradas.vercel.app/resume"><b>Resume</b></a>
-  </sub>
+  <img src="./assets/explore/label.svg" alt="Explore"/>
+  &nbsp;&nbsp;
+  <a href="https://rotnochandradas.vercel.app"><img src="./assets/explore/portfolio.svg" alt="rotnochandradas.vercel.app"/></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://rotnochandradas.vercel.app/projects"><img src="./assets/explore/projects.svg" alt="Projects"/></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://rotnochandradas.vercel.app/research"><img src="./assets/explore/research.svg" alt="Research Lab"/></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://rotnochandradas.vercel.app/resume"><img src="./assets/explore/resume.svg" alt="Resume"/></a>
 </p>
 
 <p align="center">
