@@ -7,7 +7,7 @@
 
 <!-- HERO BANNER -->
 <a href="https://rotnochandradas.vercel.app">
-  <img width="100%" src="./assets/hero-banner.svg" alt="Rotno Chandra Das — Full-Stack Developer, Mobile Engineer, Machine Learning Researcher"/>
+  <img width="100%" src="./assets/hero-banner.svg" alt="Rotno Chandra Das — Full-Stack Developer, Machine Learning Researcher"/>
 </a>
 
 <!-- ANIMATED INTRO -->
@@ -46,14 +46,13 @@
   <a href="https://github.com/RotnoDas?tab=repositories"><img src="./assets/stats/open-source.svg" alt="Open Source Active"/></a>
 </p>
 
-<img width="86%" src="https://capsule-render.vercel.app/api?type=rect&height=2&color=0:0D1117,50:00E5FF,100:0D1117" alt="Divider"/>
+<br/>
 
-</div>
-
-<h2 align="center">👨‍💻 About Me</h2>
+<!-- 01 · ABOUT & CORE FOCUS -->
+<img width="96%" src="./assets/headers/about.svg" alt="About and Core Focus"/>
 
 <p align="center">
-  <b>CSE Undergraduate @ <a href="https://www.pust.ac.bd/">PUST</a></b> • Full-Stack & Mobile Developer • Machine Learning Researcher
+  <b>CSE Undergraduate @ <a href="https://www.pust.ac.bd/">PUST</a></b> • Full-Stack Developer • Machine Learning Researcher
 </p>
 
 <p align="center">
@@ -70,53 +69,30 @@
   <img width="94%" src="./assets/focus-areas.svg" alt="Core Engineering and Research Focus Areas"/>
 </p>
 
-<div align="center">
-  <img width="86%" src="https://capsule-render.vercel.app/api?type=rect&height=2&color=0:0D1117,50:10DC86,100:0D1117" alt="Divider"/>
-</div>
+<br/>
 
-<h2 align="center">🛠️ Tech Stack</h2>
+<!-- 02 · TECHNICAL ARSENAL -->
+<img width="96%" src="./assets/headers/tech.svg" alt="Technical Arsenal"/>
 
 <p align="center">
   <img width="96%" src="./assets/tech-stack.svg" alt="Technical Stack Bento Architecture"/>
 </p>
 
-<div align="center">
-  <img width="86%" src="https://capsule-render.vercel.app/api?type=rect&height=2&color=0:0D1117,50:58A6FF,100:0D1117" alt="Divider"/>
-</div>
+<br/>
 
-<h2 align="center">📊 GitHub Analytics</h2>
-
-<div align="center">
-
-<a href="https://github.com/RotnoDas">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=14&duration=2200&pause=1000&color=39D353&center=true&vCenter=true&repeat=true&width=520&height=28&lines=%E2%97%8F+LIVE+%E2%80%A2+GitHub+activity+updates+automatically;%E2%9A%A1+Tracking+commits%2C+languages+%26+contributions" alt="Live GitHub Activity"/>
-</a>
+<!-- 03 · GITHUB ENGINEERING METRICS -->
+<img width="96%" src="./assets/headers/analytics.svg" alt="GitHub Engineering Metrics"/>
 
 <p align="center">
-  <img width="95%" src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=RotnoDas&theme=github_dark" alt="GitHub Profile Details"/>
+  <a href="https://github.com/RotnoDas">
+    <img width="96%" src="./assets/stats/github-analytics.svg" alt="GitHub Engineering Metrics Dashboard"/>
+  </a>
 </p>
 
-<p align="center">
-  <img width="46%" src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=RotnoDas&theme=github_dark" alt="GitHub Stats"/>
-  &nbsp;&nbsp;
-  <img width="46%" src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=RotnoDas&theme=github_dark" alt="Most Commit Language"/>
-</p>
+<br/>
 
-<p align="center">
-  <img width="46%" src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=RotnoDas&theme=github_dark" alt="Repos Per Language"/>
-  &nbsp;&nbsp;
-  <img width="46%" src="https://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=RotnoDas&theme=github_dark&utcOffset=6" alt="Productive Time"/>
-</p>
-
-</div>
-
-<div align="center">
-  <img width="86%" src="https://capsule-render.vercel.app/api?type=rect&height=2&color=0:0D1117,50:00E5FF,100:0D1117" alt="Divider"/>
-</div>
-
-<div align="center">
-
-<h2>🚀 Galaga Contribution Graph</h2>
+<!-- 04 · GALAGA CONTRIBUTION GRAPH -->
+<img width="96%" src="./assets/headers/arcade.svg" alt="Galaga Contribution Graph"/>
 
 <p align="center">
   <picture>
@@ -126,13 +102,10 @@
   </picture>
 </p>
 
-</div>
-
 <br/>
 
-<div align="center">
-
-<h2>🌌 3D Contribution Calendar</h2>
+<!-- 05 · 3D CONTRIBUTION LANDSCAPE -->
+<img width="96%" src="./assets/headers/calendar.svg" alt="3D Contribution Landscape"/>
 
 <p align="center">
   <picture>
@@ -142,13 +115,10 @@
   </picture>
 </p>
 
-</div>
+<br/>
 
-<div align="center">
-  <img width="86%" src="https://capsule-render.vercel.app/api?type=rect&height=2&color=0:0D1117,50:58A6FF,100:0D1117" alt="Divider"/>
-</div>
-
-<h2 align="center">🤝 Connect With Me</h2>
+<!-- 06 · CONNECT & COLLABORATE -->
+<img width="96%" src="./assets/headers/connect.svg" alt="Connect and Collaborate"/>
 
 <p align="center">
   <a href="https://rotnochandradas.vercel.app"><img src="./assets/links/portfolio.svg" alt="Portfolio"/></a>
@@ -170,12 +140,10 @@
   <a href="https://www.webofscience.com/wos/author/record/RRJ-9510-2026"><img src="./assets/links/wos.svg" alt="Web of Science"/></a>
 </p>
 
-<div align="center">
-
 <a href="https://rotnochandradas.vercel.app">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&size=15&duration=2800&pause=900&color=8B949E&center=true&vCenter=true&repeat=true&width=720&height=36&lines=Build+useful+systems.;Ask+better+questions.;Keep+learning." alt="Footer Typing"/>
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&size=15&duration=2800&pause=900&color=8B949E&center=true&vCenter=true&repeat=true&width=720&height=34&lines=Build+useful+systems.;Ask+better+questions.;Keep+learning." alt="Footer Typing"/>
 </a>
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=115&section=footer&color=0:0D1117,50:58A6FF,100:0D1117&animation=fadeIn" alt="Footer Wave"/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=105&section=footer&color=0:0D1117,50:58A6FF,100:0D1117&animation=fadeIn" alt="Footer Wave"/>
 
 </div>
