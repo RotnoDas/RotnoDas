@@ -497,6 +497,7 @@ function makeAnalyticsDashboard({
 
 function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStreak }) {
   const score = String(totalContributions).padStart(6, "0");
+  const shieldPct = Math.min(99, Math.max(72, Math.round(70 + (activeDays / 365) * 100)));
 
   // Organize real days into Sunday-aligned weeks (up to 53 weeks)
   const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
@@ -515,21 +516,21 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
   const grid = weeks.slice(-53);
   const numWeeks = grid.length;
 
-  // Grid geometry inside 820x336 arcade viewport
+  // Grid geometry inside 820x392 AAA arcade cockpit viewport
   const cellW = 10.6;
   const cellH = 10.6;
   const pitchX = 13.75;
   const pitchY = 14.5;
   const gridW = (numWeeks - 1) * pitchX + cellW;
   const startX = Math.round((820 - gridW) / 2);
-  const startY = 98;
+  const startY = 124;
 
   function blockStyle(count) {
-    if (count <= 0) return { fill: "#101724", stroke: "#1B2638", glow: false };
-    if (count <= 2) return { fill: "#818CF8", stroke: "#A5B4FC", glow: false };
-    if (count <= 5) return { fill: "#22D3EE", stroke: "#67E8F9", glow: false };
-    if (count <= 12) return { fill: "#10DC86", stroke: "#6EE7B7", glow: true };
-    return { fill: "#6EE7B7", stroke: "#ECFDF5", glow: true };
+    if (count <= 0) return { fill: "#0D1524", stroke: "#19263B", glow: false };
+    if (count <= 2) return { fill: "#818CF8", stroke: "#C7D2FE", glow: false };
+    if (count <= 5) return { fill: "#22D3EE", stroke: "#A5F3FC", glow: false };
+    if (count <= 12) return { fill: "#10DC86", stroke: "#A7F3D0", glow: true };
+    return { fill: "#6EE7B7", stroke: "#FFFFFF", glow: true };
   }
 
   // Pick 6 real active target columns distributed across the 52-week battlefield
@@ -545,7 +546,6 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
     if (best) colPeaks.push(best);
   }
 
-  // Partition timeline into 6 zones and pick the strongest real target in each zone
   const targets = [];
   for (let z = 0; z < 6; z++) {
     const lo = Math.floor((z * numWeeks) / 6);
@@ -560,19 +560,32 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
   }
   const targetSet = new Set(targets.map((t) => `${t.w}-${t.d}`));
 
-  // Scrolling 2-layer parallax starfield
+  // Scrolling 2-layer warp starfield
   let starsSvg = "";
-  for (let i = 0; i < 36; i++) {
+  for (let i = 0; i < 44; i++) {
     const sx = 24 + ((i * 211 + 37) % 772);
-    const sy0 = 56 + ((i * 79) % 210);
-    const r = (i % 5 === 0 ? 1.35 : i % 3 === 0 ? 0.95 : 0.6).toFixed(2);
-    const col = i % 7 === 0 ? "#67E8F9" : i % 11 === 0 ? "#F472B6" : "#E2E8F0";
-    const dur = (i % 2 === 0 ? 7 + (i % 5) * 1.4 : 11 + (i % 4) * 1.6).toFixed(1);
-    const op = i % 3 === 0 ? "0.65" : "0.35";
-    starsSvg += `<circle cx="${sx}" cy="${sy0}" r="${r}" fill="${col}" opacity="${op}"><animate attributeName="cy" values="54;286" dur="${dur}s" begin="-${((i * 1.3) % Number(dur)).toFixed(1)}s" repeatCount="indefinite"/></circle>`;
+    const sy0 = 64 + ((i * 79) % 245);
+    const r = (i % 5 === 0 ? 1.4 : i % 3 === 0 ? 0.95 : 0.6).toFixed(2);
+    const col = i % 7 === 0 ? "#67E8F9" : i % 11 === 0 ? "#F472B6" : i % 13 === 0 ? "#A7F3D0" : "#E2E8F0";
+    const dur = (i % 2 === 0 ? 5.5 + (i % 5) * 1.1 : 9.5 + (i % 4) * 1.4).toFixed(1);
+    const op = i % 3 === 0 ? "0.7" : "0.35";
+    starsSvg += `<circle cx="${sx}" cy="${sy0}" r="${r}" fill="${col}" opacity="${op}"><animate attributeName="cy" values="62;332" dur="${dur}s" begin="-${((i * 1.1) % Number(dur)).toFixed(1)}s" repeatCount="indefinite"/></circle>`;
   }
 
-  // Render real 52x7 neon contribution blocks
+  // Synthwave perspective floor trench grid behind the starfighter (y=240..332)
+  let trenchSvg = "";
+  for (let row = 0; row < 5; row++) {
+    const y = 250 + row * 19;
+    const op = (0.06 + row * 0.035).toFixed(3);
+    trenchSvg += `<line x1="20" y1="${y}" x2="800" y2="${y}" stroke="#00E5FF" stroke-opacity="${op}" stroke-width="0.9"/>`;
+  }
+  for (let k = -6; k <= 6; k++) {
+    const topX = 410 + k * 54;
+    const botX = 410 + k * 92;
+    trenchSvg += `<line x1="${topX}" y1="244" x2="${botX}" y2="334" stroke="#EC4899" stroke-opacity="0.11" stroke-width="0.8"/>`;
+  }
+
+  // Render real 52x7 neon arcade energy blocks
   let gridSvg = "";
   for (let w = 0; w < numWeeks; w++) {
     for (let d = 0; d < 7; d++) {
@@ -583,16 +596,18 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
       const st = blockStyle(count);
       const isTargeted = targetSet.has(`${w}-${d}`);
       if (st.glow) {
-        gridSvg += `<rect x="${(x - 1).toFixed(1)}" y="${(y - 1).toFixed(1)}" width="${(cellW + 2).toFixed(1)}" height="${(cellH + 2).toFixed(1)}" rx="3.4" fill="${st.fill}" fill-opacity="0.22"/>`;
+        gridSvg += `<rect x="${(x - 1.4).toFixed(1)}" y="${(y - 1.4).toFixed(1)}" width="${(cellW + 2.8).toFixed(1)}" height="${(cellH + 2.8).toFixed(1)}" rx="3.8" fill="${st.fill}" fill-opacity="0.24"/>`;
       }
-      gridSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cellW}" height="${cellH}" rx="2.6" fill="${st.fill}" stroke="${st.stroke}" stroke-opacity="${count > 0 ? (isTargeted ? "0.95" : "0.45") : "0.55"}" stroke-width="${isTargeted ? "0.95" : "0.65"}"/>`;
+      gridSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cellW}" height="${cellH}" rx="2.6" fill="${st.fill}" stroke="${st.stroke}" stroke-opacity="${count > 0 ? (isTargeted ? "0.95" : "0.52") : "0.5"}" stroke-width="${isTargeted ? "1" : "0.65"}"/>`;
       if (count >= 13) {
-        gridSvg += `<rect x="${(x + 2.8).toFixed(1)}" y="${(y + 2.8).toFixed(1)}" width="5" height="5" rx="1.2" fill="#ECFDF5" fill-opacity="0.7"/>`;
+        gridSvg += `<rect x="${(x + 2.8).toFixed(1)}" y="${(y + 2.8).toFixed(1)}" width="5" height="5" rx="1.2" fill="#FFFFFF" fill-opacity="0.78"/>`;
+      } else if (count >= 6) {
+        gridSvg += `<rect x="${(x + 3.3).toFixed(1)}" y="${(y + 3.3).toFixed(1)}" width="4" height="4" rx="1" fill="#ECFDF5" fill-opacity="0.5"/>`;
       }
     }
   }
 
-  // Choreograph 18s Starfighter strafe + twin plasma laser fire + shockwave impact + floating score popups
+  // Choreograph 18s Starfighter strafe + lock-on reticles + double-tap plasma salvos + radial spark bursts + combo popups
   const totalDur = 18;
   const n = targets.length;
   const shipXValues = [];
@@ -602,7 +617,7 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
   for (let i = 0; i < n; i++) {
     const t = targets[i];
     const segStart = i / n;
-    const arrive = segStart + 0.35 / n;
+    const arrive = segStart + 0.32 / n;
     const depart = segStart + 0.88 / n;
     if (i === 0) {
       shipXValues.push(t.cx.toFixed(1));
@@ -614,222 +629,300 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
     shipXValues.push(t.cx.toFixed(1));
     shipKeyTimes.push(depart.toFixed(4));
 
-    // Synchronized double-tap twin laser salvo + impact shockwave + floating score popup
+    const lockStart = i === 0 ? 0.001 : arrive;
     const fireStart = i === 0 ? 0.02 / n : arrive + 0.02 / n;
-    const hitTime = fireStart + 0.16 / n;
+    const hitTime = fireStart + 0.15 / n;
     const fire2Start = hitTime + 0.05 / n;
-    const hit2Time = fire2Start + 0.15 / n;
-    const burstEnd = Math.min(0.995, hit2Time + 0.28 / n);
+    const hit2Time = fire2Start + 0.14 / n;
+    const burstEnd = Math.min(0.995, hit2Time + 0.30 / n);
+
+    const ktLock = `0;${Math.max(0.001, lockStart - 0.002).toFixed(4)};${lockStart.toFixed(4)};${depart.toFixed(4)};${Math.min(0.998, depart + 0.005).toFixed(4)};1`;
     const ktLaser1 = `0;${Math.max(0.001, fireStart - 0.003).toFixed(4)};${fireStart.toFixed(4)};${hitTime.toFixed(4)};${Math.min(0.998, hitTime + 0.005).toFixed(4)};1`;
     const ktLaser2 = `0;${Math.max(0.001, fire2Start - 0.003).toFixed(4)};${fire2Start.toFixed(4)};${hit2Time.toFixed(4)};${Math.min(0.998, hit2Time + 0.005).toFixed(4)};1`;
     const ktBurst = `0;${Math.max(0.001, hitTime - 0.003).toFixed(4)};${hitTime.toFixed(4)};${burstEnd.toFixed(4)};${Math.min(0.999, burstEnd + 0.004).toFixed(4)};1`;
 
-    const lx1 = (t.cx - 8).toFixed(1);
-    const lx2 = (t.cx + 8).toFixed(1);
+    const lx1 = (t.cx - 10).toFixed(1);
+    const lx2 = (t.cx + 7.2).toFixed(1);
     const hitY = (t.cy + 4).toFixed(1);
+    const scoreTag = t.count >= 12 ? `+${t.count} CRIT!` : `+${t.count}`;
+
+    // 4 radial scatter sparks around impact center
+    const spAngles = [
+      { dx: -16, dy: -12, col: "#00E5FF" },
+      { dx: 16, dy: -12, col: "#6EE7B7" },
+      { dx: -14, dy: 12, col: "#FDE047" },
+      { dx: 14, dy: 12, col: "#EC4899" },
+    ];
+    const sparksSvg = spAngles
+      .map(
+        (s) => `<rect x="${(t.cx - 1.5).toFixed(1)}" y="${(t.cy - 1.5).toFixed(1)}" width="3" height="3" rx="0.8" fill="${s.col}">
+        <animate attributeName="x" values="${(t.cx - 1.5).toFixed(1)};${(t.cx - 1.5).toFixed(1)};${(t.cx - 1.5).toFixed(1)};${(t.cx + s.dx).toFixed(1)};${(t.cx + s.dx).toFixed(1)};${(t.cx - 1.5).toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <animate attributeName="y" values="${(t.cy - 1.5).toFixed(1)};${(t.cy - 1.5).toFixed(1)};${(t.cy - 1.5).toFixed(1)};${(t.cy + s.dy).toFixed(1)};${(t.cy + s.dy).toFixed(1)};${(t.cy - 1.5).toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+      </rect>`
+      )
+      .join("");
 
     fxSvg += `
+    <!-- Target ${i + 1}: Cyber Lock-On Bracket Reticle -->
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;0.95;0.95;0;0" keyTimes="${ktLock}" dur="${totalDur}s" repeatCount="indefinite"/>
+      <path d="M ${(t.cx - 10).toFixed(1)} ${(t.cy - 6).toFixed(1)} V ${(t.cy - 10).toFixed(1)} H ${(t.cx - 6).toFixed(1)} M ${(t.cx + 10).toFixed(1)} ${(t.cy - 6).toFixed(1)} V ${(t.cy - 10).toFixed(1)} H ${(t.cx + 6).toFixed(1)} M ${(t.cx - 10).toFixed(1)} ${(t.cy + 6).toFixed(1)} V ${(t.cy + 10).toFixed(1)} H ${(t.cx - 6).toFixed(1)} M ${(t.cx + 10).toFixed(1)} ${(t.cy + 6).toFixed(1)} V ${(t.cy + 10).toFixed(1)} H ${(t.cx + 6).toFixed(1)}" fill="none" stroke="#EC4899" stroke-width="1.35" stroke-linecap="round"/>
+      <line x1="${t.cx.toFixed(1)}" y1="${(t.cy + 12).toFixed(1)}" x2="${t.cx.toFixed(1)}" y2="262" stroke="#00E5FF" stroke-opacity="0.18" stroke-dasharray="3 4" stroke-width="0.9"/>
+    </g>
+
     <!-- Target ${i + 1}: Twin Plasma Laser Salvo (Shot 1 & Shot 2) -->
     <g opacity="0">
       <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="${ktLaser1}" dur="${totalDur}s" repeatCount="indefinite"/>
-      <rect x="${lx1}" y="226" width="2.8" height="20" rx="1.4" fill="url(#laserGrad)">
-        <animate attributeName="y" values="226;226;226;${hitY};${hitY};226" keyTimes="${ktLaser1}" dur="${totalDur}s" repeatCount="indefinite"/>
+      <rect x="${lx1}" y="264" width="3" height="24" rx="1.5" fill="url(#laserGrad)">
+        <animate attributeName="y" values="264;264;264;${hitY};${hitY};264" keyTimes="${ktLaser1}" dur="${totalDur}s" repeatCount="indefinite"/>
       </rect>
-      <rect x="${lx2}" y="226" width="2.8" height="20" rx="1.4" fill="url(#laserGrad)">
-        <animate attributeName="y" values="226;226;226;${hitY};${hitY};226" keyTimes="${ktLaser1}" dur="${totalDur}s" repeatCount="indefinite"/>
+      <rect x="${lx2}" y="264" width="3" height="24" rx="1.5" fill="url(#laserGrad)">
+        <animate attributeName="y" values="264;264;264;${hitY};${hitY};264" keyTimes="${ktLaser1}" dur="${totalDur}s" repeatCount="indefinite"/>
       </rect>
     </g>
     <g opacity="0">
       <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="${ktLaser2}" dur="${totalDur}s" repeatCount="indefinite"/>
-      <rect x="${lx1}" y="226" width="2.8" height="20" rx="1.4" fill="url(#laserGrad)">
-        <animate attributeName="y" values="226;226;226;${hitY};${hitY};226" keyTimes="${ktLaser2}" dur="${totalDur}s" repeatCount="indefinite"/>
+      <rect x="${lx1}" y="264" width="3" height="24" rx="1.5" fill="url(#laserGrad)">
+        <animate attributeName="y" values="264;264;264;${hitY};${hitY};264" keyTimes="${ktLaser2}" dur="${totalDur}s" repeatCount="indefinite"/>
       </rect>
-      <rect x="${lx2}" y="226" width="2.8" height="20" rx="1.4" fill="url(#laserGrad)">
-        <animate attributeName="y" values="226;226;226;${hitY};${hitY};226" keyTimes="${ktLaser2}" dur="${totalDur}s" repeatCount="indefinite"/>
+      <rect x="${lx2}" y="264" width="3" height="24" rx="1.5" fill="url(#laserGrad)">
+        <animate attributeName="y" values="264;264;264;${hitY};${hitY};264" keyTimes="${ktLaser2}" dur="${totalDur}s" repeatCount="indefinite"/>
       </rect>
     </g>
 
-    <!-- Target ${i + 1}: Neon Shockwave Ring + Floating Score Popup (+${t.count}) -->
+    <!-- Target ${i + 1}: Dual Neon Shockwave + Scatter Sparks + Floating Score Popup -->
     <g opacity="0">
       <animate attributeName="opacity" values="0;0;1;0;0;0" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
       <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="4" fill="none" stroke="#6EE7B7" stroke-width="2">
-        <animate attributeName="r" values="4;4;6;22;22;4" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="4;4;6;26;26;4" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
       </circle>
-      <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="3" fill="#00E5FF" fill-opacity="0.7">
-        <animate attributeName="r" values="3;3;4;13;13;3" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+      <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="3" fill="none" stroke="#EC4899" stroke-width="1.4">
+        <animate attributeName="r" values="3;3;4;17;17;3" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
       </circle>
-      <text x="${t.cx.toFixed(1)}" y="${(t.cy - 8).toFixed(1)}" text-anchor="middle" fill="#FDE047" font-family="${MONO}" font-size="11.5" font-weight="800">
-        +${t.count}
-        <animate attributeName="y" values="${(t.cy - 6).toFixed(1)};${(t.cy - 6).toFixed(1)};${(t.cy - 8).toFixed(1)};${(t.cy - 28).toFixed(1)};${(t.cy - 28).toFixed(1)};${(t.cy - 6).toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+      ${sparksSvg}
+      <text x="${t.cx.toFixed(1)}" y="${(t.cy - 8).toFixed(1)}" text-anchor="middle" fill="#FDE047" font-family="${MONO}" font-size="11.5" font-weight="800" letter-spacing="0.4">
+        ${scoreTag}
+        <animate attributeName="y" values="${(t.cy - 6).toFixed(1)};${(t.cy - 6).toFixed(1)};${(t.cy - 8).toFixed(1)};${(t.cy - 30).toFixed(1)};${(t.cy - 30).toFixed(1)};${(t.cy - 6).toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
       </text>
     </g>`;
   }
-  // Close loop seamlessly back to Target 0
   shipXValues.push(targets[0].cx.toFixed(1));
   shipKeyTimes.push("1");
 
   const splineCount = shipKeyTimes.length - 1;
   const shipSplines = Array(splineCount).fill("0.42 0 0.58 1").join(";");
-  const shipTranslateValues = shipXValues.map((x) => `${x} 248`).join(";");
+  const shipTranslateValues = shipXValues.map((x) => `${x} 288`).join(";");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="336" viewBox="0 0 820 336" role="img" aria-label="Galaga Cyber-Arcade Contribution Battle — Score ${totalContributions}">
+  // Shield meter segments (10 segments)
+  const litSegs = Math.round((shieldPct / 100) * 8);
+  let shieldBarSvg = "";
+  for (let s = 0; s < 8; s++) {
+    const col = s < litSegs ? (s < 3 ? "#00E5FF" : "#10DC86") : "#1B2639";
+    shieldBarSvg += `<rect x="${206 + s * 8}" y="25" width="5.5" height="9" rx="1.5" fill="${col}"/>`;
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="392" viewBox="0 0 820 392" role="img" aria-label="Galaga Cyber-Arcade Contribution Battle — Score ${totalContributions}">
   <defs>
     <linearGradient id="cabBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#070B15"/>
-      <stop offset="50%" stop-color="#0B1120"/>
+      <stop offset="0%" stop-color="#060A14"/>
+      <stop offset="50%" stop-color="#0A1121"/>
       <stop offset="100%" stop-color="#04070E"/>
     </linearGradient>
     <linearGradient id="hudTopBg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#172030"/>
-      <stop offset="100%" stop-color="#0B111C"/>
+      <stop offset="0%" stop-color="#172235"/>
+      <stop offset="100%" stop-color="#0B111E"/>
     </linearGradient>
     <linearGradient id="hudBotBg" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#0A101A"/>
-      <stop offset="100%" stop-color="#141C2B"/>
+      <stop offset="0%" stop-color="#09101C"/>
+      <stop offset="100%" stop-color="#151F30"/>
     </linearGradient>
-    <radialGradient id="arcadePink" cx="14%" cy="32%" r="48%">
-      <stop offset="0%" stop-color="#EC4899" stop-opacity="0.16"/>
+    <radialGradient id="arcadePink" cx="14%" cy="28%" r="46%">
+      <stop offset="0%" stop-color="#EC4899" stop-opacity="0.18"/>
       <stop offset="100%" stop-color="#04070E" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="arcadeCyan" cx="86%" cy="74%" r="52%">
-      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.15"/>
+    <radialGradient id="arcadeCyan" cx="86%" cy="76%" r="52%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#04070E" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="cabRim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.55"/>
-      <stop offset="50%" stop-color="#A78BFA" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.55"/>
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.65"/>
+      <stop offset="50%" stop-color="#EC4899" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.65"/>
     </linearGradient>
     <linearGradient id="neonDivider" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.1"/>
-      <stop offset="28%" stop-color="#00E5FF" stop-opacity="0.75"/>
-      <stop offset="52%" stop-color="#EC4899" stop-opacity="0.7"/>
-      <stop offset="76%" stop-color="#10DC86" stop-opacity="0.75"/>
+      <stop offset="28%" stop-color="#00E5FF" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#EC4899" stop-opacity="0.85"/>
+      <stop offset="72%" stop-color="#10DC86" stop-opacity="0.8"/>
       <stop offset="100%" stop-color="#10DC86" stop-opacity="0.1"/>
     </linearGradient>
     <linearGradient id="laserGrad" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="45%" stop-color="#00E5FF"/>
-      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.1"/>
+      <stop offset="40%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.08"/>
     </linearGradient>
     <linearGradient id="railGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#00E5FF" stop-opacity="0"/>
-      <stop offset="20%" stop-color="#00E5FF" stop-opacity="0.35"/>
-      <stop offset="50%" stop-color="#10DC86" stop-opacity="0.55"/>
-      <stop offset="80%" stop-color="#A78BFA" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#00E5FF" stop-opacity="0.4"/>
+      <stop offset="50%" stop-color="#10DC86" stop-opacity="0.7"/>
+      <stop offset="80%" stop-color="#EC4899" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#EC4899" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bossHpGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EC4899"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
     </linearGradient>
     <pattern id="crtLines" width="4" height="4" patternUnits="userSpaceOnUse">
-      <rect width="4" height="1" fill="#FFFFFF" fill-opacity="0.032"/>
+      <rect width="4" height="1" fill="#FFFFFF" fill-opacity="0.035"/>
     </pattern>
-    <clipPath id="cabClip"><rect x="8" y="6" width="804" height="324" rx="20"/></clipPath>
-    <clipPath id="arenaClip"><rect x="8" y="54" width="804" height="234"/></clipPath>
+    <!-- Chamfered sci-fi arcade cabinet clip -->
+    <clipPath id="cabClip">
+      <path d="M 28 6 L 792 6 L 812 26 L 812 366 L 792 386 L 28 386 L 8 366 L 8 26 Z"/>
+    </clipPath>
+    <clipPath id="arenaClip"><rect x="8" y="60" width="804" height="276"/></clipPath>
   </defs>
 
-  <!-- Unified Illuminated Dark-Glass Arcade Cabinet -->
+  <!-- Unified Chamfered Sci-Fi Cyber-Arcade Cabinet -->
   <g clip-path="url(#cabClip)">
-    <rect x="8" y="6" width="804" height="324" fill="url(#cabBg)"/>
-    <rect x="8" y="6" width="804" height="324" fill="url(#arcadePink)"/>
-    <rect x="8" y="6" width="804" height="324" fill="url(#arcadeCyan)"/>
+    <rect x="8" y="6" width="804" height="380" fill="url(#cabBg)"/>
+    <rect x="8" y="6" width="804" height="380" fill="url(#arcadePink)"/>
+    <rect x="8" y="6" width="804" height="380" fill="url(#arcadeCyan)"/>
 
-    <!-- Top Integrated HUD Bar -->
-    <rect x="8" y="6" width="804" height="48" fill="url(#hudTopBg)"/>
-    <rect x="8" y="53" width="804" height="1.5" fill="url(#neonDivider)"/>
+    <!-- Top Cockpit HUD Plate -->
+    <rect x="8" y="6" width="804" height="54" fill="url(#hudTopBg)"/>
+    <!-- Center Notched Scoreboard Bezel -->
+    <path d="M 310 6 L 510 6 L 494 58 L 326 58 Z" fill="#0B1324" stroke="#283A54" stroke-width="1"/>
+    <rect x="8" y="59" width="804" height="1.6" fill="url(#neonDivider)"/>
 
-    <!-- Playfield Starfield + Subtle CRT Scanlines -->
+    <!-- Playfield Arena -->
     <g clip-path="url(#arenaClip)">
       ${starsSvg}
-      <rect x="8" y="54" width="804" height="234" fill="url(#crtLines)"/>
+      ${trenchSvg}
+      <rect x="8" y="60" width="804" height="276" fill="url(#crtLines)"/>
 
-      <!-- Cruising Upper-Lane Neon Magenta Boss UFO Drone -->
+      <!-- Boss Mothership Squadron (Center Mothership + 2 Wing Escorts + Live Boss HP Bar) -->
       <g>
-        <animateTransform attributeName="transform" type="translate" values="100 68;710 68;100 68" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="14s" repeatCount="indefinite"/>
-        <ellipse cx="0" cy="4" rx="22" ry="5.5" fill="#EC4899" fill-opacity="0.16"/>
-        <path d="M -13 2 Q 0 -9 13 2 Z" fill="#A78BFA" fill-opacity="0.7" stroke="#E9D5FF" stroke-width="0.9"/>
-        <ellipse cx="0" cy="3" rx="17" ry="4.5" fill="#1E1B4B" stroke="#EC4899" stroke-width="1.2"/>
-        <circle cx="-8" cy="3" r="1.7" fill="#00E5FF"><animate attributeName="opacity" values="1;0.2;1" dur="0.7s" repeatCount="indefinite"/></circle>
-        <circle cx="0" cy="3.5" r="1.7" fill="#FDE047"><animate attributeName="opacity" values="0.2;1;0.2" dur="0.7s" repeatCount="indefinite"/></circle>
-        <circle cx="8" cy="3" r="1.7" fill="#10DC86"><animate attributeName="opacity" values="1;0.2;1" dur="0.7s" repeatCount="indefinite"/></circle>
+        <animateTransform attributeName="transform" type="translate" values="170 86;650 86;170 86" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="14s" repeatCount="indefinite"/>
+        <!-- Boss HP Bar -->
+        <rect x="-26" y="-18" width="52" height="4.5" rx="2.2" fill="#1E293B" stroke="#334155" stroke-width="0.6"/>
+        <rect x="-25.5" y="-17.5" width="38" height="3.5" rx="1.7" fill="url(#bossHpGrad)">
+          <animate attributeName="width" values="42;26;42" dur="6s" repeatCount="indefinite"/>
+        </rect>
+        <!-- Mothership Aura & Hull -->
+        <ellipse cx="0" cy="4" rx="34" ry="8" fill="#EC4899" fill-opacity="0.18"/>
+        <path d="M -18 2 Q 0 -13 18 2 Z" fill="#A78BFA" fill-opacity="0.72" stroke="#F3E8FF" stroke-width="1"/>
+        <ellipse cx="0" cy="3.5" rx="26" ry="6" fill="#1E1B4B" stroke="#EC4899" stroke-width="1.35"/>
+        <circle cx="-13" cy="3.5" r="2" fill="#00E5FF"><animate attributeName="opacity" values="1;0.2;1" dur="0.6s" repeatCount="indefinite"/></circle>
+        <circle cx="0" cy="4.2" r="2.2" fill="#FDE047"><animate attributeName="opacity" values="0.2;1;0.2" dur="0.6s" repeatCount="indefinite"/></circle>
+        <circle cx="13" cy="3.5" r="2" fill="#10DC86"><animate attributeName="opacity" values="1;0.2;1" dur="0.6s" repeatCount="indefinite"/></circle>
+        <!-- Escort Left Drone -->
+        <g transform="translate(-54, 4)">
+          <polygon points="0,-6 -10,4 0,1 10,4" fill="#312E81" stroke="#00E5FF" stroke-width="1"/>
+          <circle cx="0" cy="-1" r="1.6" fill="#EC4899"/>
+        </g>
+        <!-- Escort Right Drone -->
+        <g transform="translate(54, 4)">
+          <polygon points="0,-6 -10,4 0,1 10,4" fill="#312E81" stroke="#00E5FF" stroke-width="1"/>
+          <circle cx="0" cy="-1" r="1.6" fill="#EC4899"/>
+        </g>
       </g>
 
       <!-- Real 52x7 Neon Contribution Matrix -->
       ${gridSvg}
 
-      <!-- Synchronized Laser Shots, Impact Shockwaves & Floating Score Popups -->
+      <!-- Synchronized Lock-On Reticles, Double-Tap Plasma Salvos, Shockwaves & Score Popups -->
       ${fxSvg}
 
       <!-- Bottom Neon Plasma Flight Rail -->
-      <rect x="44" y="269" width="732" height="1.6" fill="url(#railGrad)"/>
+      <rect x="40" y="314" width="740" height="1.8" fill="url(#railGrad)"/>
 
-      <!-- Custom Sleek Glowing Cyber-Starfighter -->
+      <!-- Custom Sleek Glowing Cyber-Starfighter + Energy Deflector Dome -->
       <g>
         <animateTransform attributeName="transform" type="translate" values="${shipTranslateValues}" keyTimes="${shipKeyTimes.join(";")}" calcMode="spline" keySplines="${shipSplines}" dur="${totalDur}s" repeatCount="indefinite"/>
-        <!-- Ambient Ship Plasma Aura -->
-        <ellipse cx="0" cy="4" rx="24" ry="12" fill="#00E5FF" fill-opacity="0.12"/>
-        <!-- Twin Flickering Plasma Thrusters -->
-        <polygon points="-8,11 -4,11 -6,21" fill="#00E5FF" opacity="0.85">
-          <animate attributeName="points" values="-8,11 -4,11 -6,21;-8,11 -4,11 -6,16;-8,11 -4,11 -6,22;-8,11 -4,11 -6,21" dur="0.28s" repeatCount="indefinite"/>
+        <!-- Shimmering Energy Shield Arc -->
+        <path d="M -26 4 A 27 24 0 0 1 26 4" fill="none" stroke="#00E5FF" stroke-opacity="0.45" stroke-width="1.35" stroke-dasharray="6 3">
+          <animate attributeName="stroke-opacity" values="0.55;0.2;0.55" dur="1.8s" repeatCount="indefinite"/>
+        </path>
+        <!-- Ambient Ship Aura -->
+        <ellipse cx="0" cy="4" rx="28" ry="13" fill="#00E5FF" fill-opacity="0.14"/>
+        <!-- Twin Flickering Afterburner Flames -->
+        <polygon points="-9,12 -4,12 -6.5,25" fill="#00E5FF" opacity="0.9">
+          <animate attributeName="points" values="-9,12 -4,12 -6.5,25;-9,12 -4,12 -6.5,18;-9,12 -4,12 -6.5,26;-9,12 -4,12 -6.5,25" dur="0.26s" repeatCount="indefinite"/>
         </polygon>
-        <polygon points="4,11 8,11 6,21" fill="#10DC86" opacity="0.85">
-          <animate attributeName="points" values="4,11 8,11 6,21;4,11 8,11 6,16;4,11 8,11 6,22;4,11 8,11 6,21" dur="0.28s" repeatCount="indefinite"/>
+        <polygon points="4,12 9,12 6.5,25" fill="#10DC86" opacity="0.9">
+          <animate attributeName="points" values="4,12 9,12 6.5,25;4,12 9,12 6.5,18;4,12 9,12 6.5,26;4,12 9,12 6.5,25" dur="0.26s" repeatCount="indefinite"/>
         </polygon>
-        <!-- Wing Laser Cannons -->
-        <rect x="-11.5" y="-12" width="2.4" height="11" rx="1" fill="#00E5FF"/>
-        <rect x="9.1" y="-12" width="2.4" height="11" rx="1" fill="#00E5FF"/>
-        <!-- Swept Starfighter Wings -->
-        <polygon points="0,-16 -17,8 -10,11 -4,6 4,6 10,11 17,8" fill="#1E293B" stroke="#60D5FF" stroke-width="1.2" stroke-linejoin="round"/>
-        <!-- Central Hull & Glowing Cockpit -->
-        <polygon points="0,-18 -5,8 0,11 5,8" fill="#E2E8F0"/>
-        <polygon points="0,-10 -2.6,1 0,4 2.6,1" fill="#EC4899"/>
+        <!-- Wing Twin Plasma Cannons -->
+        <rect x="-13" y="-14" width="2.8" height="13" rx="1.2" fill="#00E5FF"/>
+        <rect x="10.2" y="-14" width="2.8" height="13" rx="1.2" fill="#00E5FF"/>
+        <!-- Swept Starfighter Chassis -->
+        <polygon points="0,-20 -20,9 -12,13 -5,7 5,7 12,13 20,9" fill="#1E293B" stroke="#60D5FF" stroke-width="1.35" stroke-linejoin="round"/>
+        <!-- Central Hull & Glowing Cockpit Core -->
+        <polygon points="0,-22 -5.5,9 0,13 5.5,9" fill="#F1F5F9"/>
+        <polygon points="0,-12 -3,1 0,5 3,1" fill="#EC4899"/>
+        <!-- Wingtip Navigation Strobes -->
+        <circle cx="-18.5" cy="8.5" r="1.7" fill="#EC4899"><animate attributeName="opacity" values="1;0.2;1" dur="0.9s" repeatCount="indefinite"/></circle>
+        <circle cx="18.5" cy="8.5" r="1.7" fill="#10DC86"><animate attributeName="opacity" values="0.2;1;0.2" dur="0.9s" repeatCount="indefinite"/></circle>
       </g>
     </g>
 
-    <!-- Bottom Integrated Control Deck -->
-    <rect x="8" y="288" width="804" height="42" fill="url(#hudBotBg)"/>
-    <rect x="8" y="288" width="804" height="1.2" fill="url(#neonDivider)" opacity="0.6"/>
+    <!-- Bottom Integrated Arcade Control Deck -->
+    <rect x="8" y="336" width="804" height="50" fill="url(#hudBotBg)"/>
+    <rect x="8" y="336" width="804" height="1.3" fill="url(#neonDivider)" opacity="0.65"/>
   </g>
 
-  <!-- Crisp Outer Neon Cabinet Border -->
-  <rect x="8.7" y="6.7" width="802.6" height="322.6" rx="19.3" fill="none" stroke="url(#cabRim)" stroke-width="1.25"/>
+  <!-- Crisp Outer Chamfered Neon Cabinet Frame + Corner Accent Brackets -->
+  <path d="M 28 6.7 L 792 6.7 L 811.3 26 L 811.3 366 L 792 385.3 L 28 385.3 L 8.7 366 L 8.7 26 Z" fill="none" stroke="url(#cabRim)" stroke-width="1.35"/>
+  <path d="M 16 42 V 29 L 30 15 H 52 M 804 42 V 29 L 790 15 H 768 M 16 350 V 363 L 30 377 H 52 M 804 350 V 363 L 790 377 H 768" fill="none" stroke="#00E5FF" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
 
-  <!-- Top HUD Content -->
-  <circle cx="30" cy="30" r="4" fill="#FF5F56"/>
-  <circle cx="44" cy="30" r="4" fill="#FFBD2E"/>
-  <circle cx="58" cy="30" r="4" fill="#10DC86"/>
-  <text x="78" y="34" fill="#00E5FF" font-family="${MONO}" font-size="11.5" font-weight="700" letter-spacing="1">1UP · ROTNODAS</text>
+  <!-- Top HUD Left: Player & Shield Meter -->
+  <circle cx="34" cy="29.5" r="3.6" fill="#10DC86">
+    <animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <text x="46" y="33.5" fill="#00E5FF" font-family="${MONO}" font-size="11.5" font-weight="800" letter-spacing="1">P1 · ROTNODAS</text>
+  <text x="164" y="33" fill="#6E829B" font-family="${MONO}" font-size="9.5" font-weight="700">SHIELD</text>
+  ${shieldBarSvg}
 
-  <text x="326" y="34" text-anchor="middle" fill="#7D8590" font-family="${MONO}" font-size="10.2" font-weight="700" letter-spacing="0.8">HIGH SCORE</text>
-  <text x="398" y="34" text-anchor="middle" fill="#FDE047" font-family="${MONO}" font-size="13" font-weight="800" letter-spacing="1.5">${score}</text>
-  <text x="518" y="34" text-anchor="middle" fill="#9FB0C3" font-family="${MONO}" font-size="10.2" font-weight="600" letter-spacing="0.8">STREAK ${longestStreak}D · ${activeDays} ACTIVE</text>
+  <!-- Top HUD Center: Chamfered Scoreboard -->
+  <text x="410" y="24" text-anchor="middle" fill="#7D8590" font-family="${MONO}" font-size="9.2" font-weight="700" letter-spacing="1.4">HIGH SCORE · COMBO x${longestStreak}</text>
+  <text x="410" y="45" text-anchor="middle" fill="#FDE047" font-family="${MONO}" font-size="17" font-weight="800" letter-spacing="2.4">${score}</text>
 
-  <!-- Right 3 Mini Neon Ship Lives + Stage Tag -->
-  <g transform="translate(684, 24)">
+  <!-- Top HUD Right: Weapon Tag + 3 Neon Ship Lives -->
+  <rect x="536" y="19" width="124" height="21" rx="10.5" fill="#00E5FF" fill-opacity="0.1" stroke="#00E5FF" stroke-opacity="0.38" stroke-width="1"/>
+  <text x="598" y="32.5" text-anchor="middle" fill="#67E8F9" font-family="${MONO}" font-size="9.2" font-weight="700" letter-spacing="0.7">TWIN PLASMA</text>
+  <g transform="translate(678, 24)">
     <polygon points="6,0 0,10 6,8 12,10" fill="#00E5FF"/>
     <polygon points="22,0 16,10 22,8 28,10" fill="#10DC86"/>
-    <polygon points="38,0 32,10 38,8 44,10" fill="#A78BFA"/>
+    <polygon points="38,0 32,10 38,8 44,10" fill="#EC4899"/>
   </g>
-  <text x="794" y="34" text-anchor="end" fill="#8EA2BA" font-family="${MONO}" font-size="10.2" font-weight="700" letter-spacing="0.8">STAGE 52W</text>
+  <text x="790" y="33.5" text-anchor="end" fill="#9FB0C3" font-family="${MONO}" font-size="10.2" font-weight="700">WAVE 52</text>
 
   <!-- Bottom Control Deck Content -->
-  <text x="28" y="313" fill="#7D8590" font-family="${MONO}" font-size="10" font-weight="700" letter-spacing="0.7">ENERGY</text>
-  <rect x="86" y="304.5" width="11" height="11" rx="2.6" fill="#101724" stroke="#263449" stroke-width="0.8"/>
-  <rect x="102" y="304.5" width="11" height="11" rx="2.6" fill="#818CF8"/>
-  <rect x="118" y="304.5" width="11" height="11" rx="2.6" fill="#22D3EE"/>
-  <rect x="134" y="304.5" width="11" height="11" rx="2.6" fill="#10DC86"/>
-  <rect x="150" y="304.5" width="11" height="11" rx="2.6" fill="#6EE7B7"/>
-  <text x="170" y="313" fill="#7D8590" font-family="${MONO}" font-size="9.8" font-weight="700">MAX</text>
+  <text x="30" y="365" fill="#6E829B" font-family="${MONO}" font-size="9.8" font-weight="700" letter-spacing="0.8">ENERGY</text>
+  <rect x="86" y="356" width="11" height="11" rx="2.6" fill="#0D1524" stroke="#263449" stroke-width="0.8"/>
+  <rect x="102" y="356" width="11" height="11" rx="2.6" fill="#818CF8"/>
+  <rect x="118" y="356" width="11" height="11" rx="2.6" fill="#22D3EE"/>
+  <rect x="134" y="356" width="11" height="11" rx="2.6" fill="#10DC86"/>
+  <rect x="150" y="356" width="11" height="11" rx="2.6" fill="#6EE7B7"/>
+  <text x="169" y="365" fill="#6EE7B7" font-family="${MONO}" font-size="9.5" font-weight="700">MAX</text>
 
-  <text x="410" y="313" text-anchor="middle" fill="#9FB0C3" font-family="${MONO}" font-size="10.2" font-weight="600" letter-spacing="0.9">CYBER-GALAGA MK-V  ·  365-DAY BATTLEFIELD</text>
+  <!-- Center Animated Sector Radar Progress Bar -->
+  <text x="294" y="365" text-anchor="end" fill="#6E829B" font-family="${MONO}" font-size="9.5" font-weight="700">SEC-01</text>
+  <rect x="304" y="359" width="212" height="5" rx="2.5" fill="#152033"/>
+  <rect x="304" y="359" width="64" height="5" rx="2.5" fill="url(#neonDivider)">
+    <animate attributeName="x" values="304;452;304" dur="${totalDur}s" repeatCount="indefinite"/>
+  </rect>
+  <text x="526" y="365" fill="#6E829B" font-family="${MONO}" font-size="9.5" font-weight="700">SEC-52</text>
 
-  <circle cx="668" cy="309.5" r="3.2" fill="#10DC86">
+  <circle cx="654" cy="361.5" r="3.2" fill="#10DC86">
     <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
   </circle>
-  <text x="794" y="313" text-anchor="end" fill="#8EA2BA" font-family="${MONO}" font-size="10" font-weight="600" letter-spacing="0.6">AUTO-SYNC · DAILY</text>
+  <text x="790" y="365" text-anchor="end" fill="#8EA2BA" font-family="${MONO}" font-size="9.8" font-weight="700" letter-spacing="0.6">${activeDays} ACTIVE · AUTO-SYNC</text>
 </svg>
 `;
 }
 
-function makeContribution3DLandscape({ days, totalContributions, activeDays, peakMonth }) {
+function makeContribution3DLandscape({ days, totalContributions, activeDays, longestStreak, peakMonth }) {
   // Organize days into Sunday-aligned weeks (up to 53 weeks)
   const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
   const weeks = [];
@@ -850,73 +943,101 @@ function makeContribution3DLandscape({ days, totalContributions, activeDays, pea
   const grid = weeks.slice(-53);
   const numWeeks = grid.length;
 
-  // Dramatic steeper-angle isometric projection for immersive floating crystal skyline
-  const wx = 11.4;
+  // Dramatic steep-angle isometric projection centered inside 820x474 orbital command table
+  const wx = 11.2;
   const wy = 3.25;
-  const dx = -12.8;
-  const dy = 5.45;
+  const dx = -13.0;
+  const dy = 5.55;
 
   const minRelX = 6 * dx;
   const maxRelX = (numWeeks - 1) * wx;
   const spanX = maxRelX - minRelX;
   const originX = 410 - spanX / 2 - minRelX;
-  const originY = 148;
+  const originY = 166;
 
   const project = (w, d) => ({
     x: originX + w * wx + d * dx,
     y: originY + w * wy + d * dy,
   });
 
-  // Deterministic deep-space starfield (42 stars with gentle staggered twinkle)
+  // 52 deep-space twinkling stars
   let starsSvg = "";
-  for (let i = 0; i < 42; i++) {
-    const sx = 26 + ((i * 197 + 43) % 768);
-    const sy = 56 + ((i * 113 + 29) % 306);
-    const r = (i % 5 === 0 ? 1.25 : i % 3 === 0 ? 0.9 : 0.6).toFixed(2);
-    const col = i % 7 === 0 ? "#67E8F9" : i % 11 === 0 ? "#C4B5FD" : "#E2E8F0";
-    const dur = (2.8 + (i % 6) * 0.7).toFixed(1);
+  for (let i = 0; i < 52; i++) {
+    const sx = 24 + ((i * 197 + 43) % 772);
+    const sy = 64 + ((i * 113 + 29) % 344);
+    const r = (i % 6 === 0 ? 1.35 : i % 3 === 0 ? 0.9 : 0.55).toFixed(2);
+    const col = i % 7 === 0 ? "#67E8F9" : i % 11 === 0 ? "#C4B5FD" : i % 13 === 0 ? "#6EE7B7" : "#E2E8F0";
+    const dur = (2.6 + (i % 6) * 0.65).toFixed(1);
     const begin = ((i % 9) * 0.4).toFixed(1);
-    const baseOp = i % 4 === 0 ? "0.65" : "0.35";
-    starsSvg += `<circle cx="${sx}" cy="${sy}" r="${r}" fill="${col}" opacity="${baseOp}"><animate attributeName="opacity" values="${baseOp};0.1;${baseOp}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></circle>`;
+    const baseOp = i % 4 === 0 ? "0.7" : "0.32";
+    starsSvg += `<circle cx="${sx}" cy="${sy}" r="${r}" fill="${col}" opacity="${baseOp}"><animate attributeName="opacity" values="${baseOp};0.08;${baseOp}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/></circle>`;
   }
 
-  // Subtle perspective holographic floor grid beneath the floating island
-  const p0 = project(-1.0, -1.0);
-  const p1 = project(numWeeks, -1.0);
-  const p2 = project(numWeeks, 7.0);
-  const p3 = project(-1.0, 7.0);
-  const shadowOffsetY = 26;
-  const plinthDepth = 13;
+  // Subtle orbital compass tick ruler along top inner frame
+  let rulerSvg = "";
+  for (let t = 0; t <= 24; t++) {
+    const rx = 110 + t * 25;
+    const major = t % 4 === 0;
+    rulerSvg += `<line x1="${rx}" y1="60" x2="${rx}" y2="${major ? 67 : 64}" stroke="#00E5FF" stroke-opacity="${major ? "0.35" : "0.16"}" stroke-width="1"/>`;
+  }
 
-  // Holographic deck grid lines on the plinth surface
+  // Dual-tier levitating holographic island geometry
+  const p0 = project(-1.05, -1.05);
+  const p1 = project(numWeeks + 0.05, -1.05);
+  const p2 = project(numWeeks + 0.05, 7.05);
+  const p3 = project(-1.05, 7.05);
+  const plinthDepth = 13;
+  const levGap = 24;
+
+  // Fine holographic grid on top of floating island
   let deckGridSvg = "";
   for (let w = 0; w <= numWeeks; w += 4) {
     const a = project(w - 0.5, -0.5);
     const b = project(w - 0.5, 6.5);
-    deckGridSvg += `<line x1="${a.x.toFixed(1)}" y1="${(a.y + 4).toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${(b.y + 4).toFixed(1)}" stroke="#00E5FF" stroke-opacity="0.09" stroke-width="0.7"/>`;
+    deckGridSvg += `<line x1="${a.x.toFixed(1)}" y1="${(a.y + 4).toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${(b.y + 4).toFixed(1)}" stroke="#00E5FF" stroke-opacity="0.11" stroke-width="0.7"/>`;
   }
   for (let d = 0; d <= 7; d++) {
     const a = project(-0.5, d - 0.5);
     const b = project(numWeeks - 0.5, d - 0.5);
-    deckGridSvg += `<line x1="${a.x.toFixed(1)}" y1="${(a.y + 4).toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${(b.y + 4).toFixed(1)}" stroke="#A78BFA" stroke-opacity="0.09" stroke-width="0.7"/>`;
+    deckGridSvg += `<line x1="${a.x.toFixed(1)}" y1="${(a.y + 4).toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${(b.y + 4).toFixed(1)}" stroke="#A78BFA" stroke-opacity="0.11" stroke-width="0.7"/>`;
   }
 
-  const plinthSvg = `
-  <!-- Floating Neon Under-Glow Shadow -->
-  <polygon points="${p0.x.toFixed(1)},${(p0.y + shadowOffsetY).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + shadowOffsetY).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + shadowOffsetY).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + shadowOffsetY).toFixed(1)}" fill="url(#underGlow)" opacity="0.55"/>
+  // 4 Corner Levitation Thruster Pillars connecting upper deck to hovering lower holo-frame
+  const corners = [p0, p1, p2, p3];
+  const levPillarsSvg = corners
+    .map(
+      (c) => `
+    <line x1="${c.x.toFixed(1)}" y1="${(c.y + 4 + plinthDepth).toFixed(1)}" x2="${c.x.toFixed(1)}" y2="${(c.y + 4 + plinthDepth + levGap).toFixed(1)}" stroke="#00E5FF" stroke-opacity="0.45" stroke-dasharray="2 2" stroke-width="1"/>
+    <circle cx="${c.x.toFixed(1)}" cy="${(c.y + 4 + plinthDepth + levGap).toFixed(1)}" r="2.6" fill="#00E5FF" fill-opacity="0.75">
+      <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2.2s" repeatCount="indefinite"/>
+    </circle>`
+    )
+    .join("");
 
-  <!-- Translucent Floating Glass Slab -->
-  <polygon points="${p3.x.toFixed(1)},${(p3.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4 + plinthDepth).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + 4 + plinthDepth).toFixed(1)}" fill="url(#slabLeft)" stroke="#1E3552" stroke-width="0.9"/>
-  <polygon points="${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4 + plinthDepth).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4 + plinthDepth).toFixed(1)}" fill="url(#slabRight)" stroke="#172A42" stroke-width="0.9"/>
-  <polygon points="${p0.x.toFixed(1)},${(p0.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + 4).toFixed(1)}" fill="#0A1220" fill-opacity="0.92" stroke="url(#holoRim)" stroke-width="1.35"/>
+  const plinthSvg = `
+  <!-- Perspective Orbital Radar Rings beneath floating island -->
+  <g opacity="0.55">
+    <ellipse cx="410" cy="285" rx="345" ry="92" fill="none" stroke="#00E5FF" stroke-opacity="0.16" stroke-dasharray="6 6" stroke-width="1"/>
+    <ellipse cx="410" cy="285" rx="255" ry="66" fill="none" stroke="#A78BFA" stroke-opacity="0.2" stroke-width="1"/>
+    <ellipse cx="410" cy="285" rx="165" ry="42" fill="none" stroke="#10DC86" stroke-opacity="0.16" stroke-dasharray="3 5" stroke-width="0.9"/>
+  </g>
+
+  <!-- Floating Lower Holographic Levitation Ring -->
+  <polygon points="${p0.x.toFixed(1)},${(p0.y + 4 + plinthDepth + levGap).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4 + plinthDepth + levGap).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4 + plinthDepth + levGap).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + 4 + plinthDepth + levGap).toFixed(1)}" fill="url(#underGlow)" fill-opacity="0.38" stroke="url(#holoRim)" stroke-opacity="0.45" stroke-width="1"/>
+  ${levPillarsSvg}
+
+  <!-- Upper Translucent Obsidian Glass Island Deck -->
+  <polygon points="${p3.x.toFixed(1)},${(p3.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4 + plinthDepth).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + 4 + plinthDepth).toFixed(1)}" fill="url(#slabLeft)" stroke="#1E3B5C" stroke-width="0.95"/>
+  <polygon points="${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4 + plinthDepth).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4 + plinthDepth).toFixed(1)}" fill="url(#slabRight)" stroke="#162D47" stroke-width="0.95"/>
+  <polygon points="${p0.x.toFixed(1)},${(p0.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + 4).toFixed(1)}" fill="#091120" fill-opacity="0.94" stroke="url(#holoRim)" stroke-width="1.45"/>
   ${deckGridSvg}`;
 
   function tierIds(count) {
-    if (count <= 0) return { tier: 0, top: "#141D2E", left: "#0E1522", right: "#0A0F1A", stroke: "#1F2D42", spine: null };
+    if (count <= 0) return { tier: 0, top: "#131C2D", left: "#0D1422", right: "#090E18", stroke: "#1E2D44", spine: null };
     if (count <= 2) return { tier: 1, top: "#818CF8", left: "url(#t1L)", right: "url(#t1R)", stroke: "#C7D2FE", spine: "#A5B4FC" };
     if (count <= 5) return { tier: 2, top: "#22D3EE", left: "url(#t2L)", right: "url(#t2R)", stroke: "#A5F3FC", spine: "#67E8F9" };
     if (count <= 12) return { tier: 3, top: "#10DC86", left: "url(#t3L)", right: "url(#t3R)", stroke: "#A7F3D0", spine: "#6EE7B7" };
-    return { tier: 4, top: "#A7F3D0", left: "url(#t4L)", right: "url(#t4R)", stroke: "#ECFDF5", spine: "#FFFFFF" };
+    return { tier: 4, top: "#A7F3D0", left: "url(#t4L)", right: "url(#t4R)", stroke: "#FFFFFF", spine: "#FFFFFF" };
   }
 
   const vx1 = wx * 0.42;
@@ -932,7 +1053,7 @@ function makeContribution3DLandscape({ days, totalContributions, activeDays, pea
       const cell = grid[w][d];
       const count = cell ? cell.count : 0;
       const { x: cx, y: cy } = project(w, d);
-      const h = count <= 0 ? 3 : Math.min(82, 12 + Math.pow(count, 0.64) * 12.5);
+      const h = count <= 0 ? 3.2 : Math.min(88, 12 + Math.pow(count, 0.65) * 13);
       const pal = tierIds(count);
 
       const b0x = cx - vx1 - vx2, b0y = cy - vy1 - vy2;
@@ -949,34 +1070,39 @@ function makeContribution3DLandscape({ days, totalContributions, activeDays, pea
         allActive.push({ count, x: cx, y: cy - h, baseY: cy, date: cell?.date || "", tier: pal.tier });
       }
 
-      const topStroke = count > 0 ? ` stroke="${pal.stroke}" stroke-opacity="0.72" stroke-width="0.65"` : ` stroke="${pal.stroke}" stroke-opacity="0.4" stroke-width="0.45"`;
+      const topStroke = count > 0 ? ` stroke="${pal.stroke}" stroke-opacity="0.78" stroke-width="0.7"` : ` stroke="${pal.stroke}" stroke-opacity="0.42" stroke-width="0.45"`;
 
       barsSvg += `<polygon points="${b3x.toFixed(1)},${b3y.toFixed(1)} ${b2x.toFixed(1)},${b2y.toFixed(1)} ${b2x.toFixed(1)},${t2y.toFixed(1)} ${b3x.toFixed(1)},${t3y.toFixed(1)}" fill="${pal.left}"/>`;
       barsSvg += `<polygon points="${b2x.toFixed(1)},${b2y.toFixed(1)} ${b1x.toFixed(1)},${b1y.toFixed(1)} ${b1x.toFixed(1)},${t1y.toFixed(1)} ${b2x.toFixed(1)},${t2y.toFixed(1)}" fill="${pal.right}"/>`;
       barsSvg += `<polygon points="${b0x.toFixed(1)},${t0y.toFixed(1)} ${b1x.toFixed(1)},${t1y.toFixed(1)} ${b2x.toFixed(1)},${t2y.toFixed(1)} ${b3x.toFixed(1)},${t3y.toFixed(1)}" fill="${pal.top}"${topStroke}/>`;
 
-      // Luminous vertical crystal edge spine on taller towers
       if (count >= 4 && pal.spine) {
-        barsSvg += `<line x1="${b2x.toFixed(1)}" y1="${t2y.toFixed(1)}" x2="${b2x.toFixed(1)}" y2="${b2y.toFixed(1)}" stroke="${pal.spine}" stroke-opacity="0.48" stroke-width="0.75"/>`;
+        barsSvg += `<line x1="${b2x.toFixed(1)}" y1="${t2y.toFixed(1)}" x2="${b2x.toFixed(1)}" y2="${b2y.toFixed(1)}" stroke="${pal.spine}" stroke-opacity="0.55" stroke-width="0.8"/>`;
       }
     }
   }
 
-  // Rising soft holographic plasma light beams on the top 4 peak spires
+  // Rising volumetric plasma shafts + orbiting halo ring on peak crystal spires
   const topPeaks = [...allActive].sort((a, b) => b.count - a.count).slice(0, 4);
   let beamsSvg = "";
   topPeaks.forEach((pk, idx) => {
-    const beamH = idx === 0 ? 54 : 36;
-    const beamW = idx === 0 ? 6 : 4;
-    const dur = (2.4 + idx * 0.5).toFixed(1);
+    const beamH = idx === 0 ? 64 : 40;
+    const beamW = idx === 0 ? 7 : 4.2;
+    const dur = (2.2 + idx * 0.5).toFixed(1);
     beamsSvg += `
-    <rect x="${(pk.x - beamW / 2).toFixed(1)}" y="${(pk.y - beamH).toFixed(1)}" width="${beamW}" height="${beamH}" fill="url(#beamGrad)" opacity="0.55">
-      <animate attributeName="opacity" values="0.65;0.22;0.65" dur="${dur}s" repeatCount="indefinite"/>
-    </rect>
-    <circle cx="${pk.x.toFixed(1)}" cy="${(pk.y - 1).toFixed(1)}" r="${idx === 0 ? 4.5 : 2.8}" fill="#A7F3D0" fill-opacity="0.35"/>`;
+    <rect x="${(pk.x - beamW / 2).toFixed(1)}" y="${(pk.y - beamH).toFixed(1)}" width="${beamW}" height="${beamH}" fill="url(#beamGrad)" opacity="0.62">
+      <animate attributeName="opacity" values="0.72;0.24;0.72" dur="${dur}s" repeatCount="indefinite"/>
+    </rect>`;
+    if (idx === 0) {
+      beamsSvg += `
+      <ellipse cx="${pk.x.toFixed(1)}" cy="${(pk.y - 3).toFixed(1)}" rx="15" ry="5.5" fill="none" stroke="#6EE7B7" stroke-opacity="0.75" stroke-width="1.2" stroke-dasharray="6 3">
+        <animate attributeName="rx" values="12;19;12" dur="2.8s" repeatCount="indefinite"/>
+        <animate attributeName="stroke-opacity" values="0.85;0.25;0.85" dur="2.8s" repeatCount="indefinite"/>
+      </ellipse>`;
+    }
   });
 
-  // Month labels cleanly placed along the bottom-front edge (skip partial leading duplicate month at w=0)
+  // Dual-axis isometric labels: Months (Jan-Dec) + Day markers (Mon / Wed / Fri)
   const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   let lastMonth = grid[0]?.find((c) => c !== null)
     ? Number(grid[0].find((c) => c !== null).date.slice(5, 7)) - 1
@@ -988,143 +1114,196 @@ function makeContribution3DLandscape({ days, totalContributions, activeDays, pea
     const m = Number(firstValid.date.slice(5, 7)) - 1;
     if (m !== lastMonth && w < numWeeks - 1) {
       lastMonth = m;
-      const pt = project(w, 8.3);
-      monthLabelsSvg += `<text x="${pt.x.toFixed(1)}" y="${pt.y.toFixed(1)}" text-anchor="middle" fill="#6E829B" font-family="${MONO}" font-size="9.2" font-weight="600">${monthNames[m]}</text>`;
+      const pt = project(w, 9.6);
+      monthLabelsSvg += `<text x="${pt.x.toFixed(1)}" y="${(pt.y + 16).toFixed(1)}" text-anchor="middle" fill="#6E85A3" font-family="${MONO}" font-size="9.2" font-weight="700">${monthNames[m]}</text>`;
     }
   }
+  const dayMarkers = [
+    { d: 1, label: "MON" },
+    { d: 3, label: "WED" },
+    { d: 5, label: "FRI" },
+  ];
+  const dayLabelsSvg = dayMarkers
+    .map(({ d, label }) => {
+      const pt = project(numWeeks + 1.8, d);
+      return `<text x="${(pt.x + 10).toFixed(1)}" y="${(pt.y + 14).toFixed(1)}" fill="#6E85A3" font-family="${MONO}" font-size="8.6" font-weight="700">${label}</text>`;
+    })
+    .join("");
 
-  // Primary peak floating holographic callout
+  // Primary Peak Floating Holographic HUD Callout
   const bestDay = topPeaks[0] || { count: 0, x: 410, y: 120 };
-  const beaconX = Math.min(Math.max(bestDay.x, 108), 710);
-  const beaconY = Math.max(66, bestDay.y - 44);
+  const beaconX = Math.min(Math.max(bestDay.x, 118), 700);
+  const beaconY = Math.max(76, bestDay.y - 54);
   const peakCalloutSvg =
     bestDay.count > 0
       ? `
-  <line x1="${bestDay.x.toFixed(1)}" y1="${(bestDay.y - 4).toFixed(1)}" x2="${bestDay.x.toFixed(1)}" y2="${(beaconY + 20).toFixed(1)}" stroke="#6EE7B7" stroke-opacity="0.75" stroke-dasharray="2 2" stroke-width="1"/>
-  <circle cx="${bestDay.x.toFixed(1)}" cy="${(bestDay.y - 2).toFixed(1)}" r="2.8" fill="#ECFDF5"/>
-  <rect x="${(beaconX - 58).toFixed(1)}" y="${(beaconY - 2).toFixed(1)}" width="116" height="22" rx="11" fill="#071C19" fill-opacity="0.92" stroke="#10DC86" stroke-opacity="0.8" stroke-width="1.1"/>
-  <text x="${beaconX.toFixed(1)}" y="${(beaconY + 12.2).toFixed(1)}" text-anchor="middle" fill="#A7F3D0" font-family="${MONO}" font-size="9.6" font-weight="700" letter-spacing="0.5">▲ PEAK · ${bestDay.count}/DAY</text>`
+  <line x1="${bestDay.x.toFixed(1)}" y1="${(bestDay.y - 6).toFixed(1)}" x2="${bestDay.x.toFixed(1)}" y2="${(beaconY + 23).toFixed(1)}" stroke="#6EE7B7" stroke-opacity="0.8" stroke-dasharray="2 2" stroke-width="1.1"/>
+  <circle cx="${bestDay.x.toFixed(1)}" cy="${(bestDay.y - 3).toFixed(1)}" r="3.2" fill="#ECFDF5"/>
+  <path d="M ${(beaconX - 66).toFixed(1)} ${(beaconY + 5).toFixed(1)} L ${(beaconX - 60).toFixed(1)} ${(beaconY - 1).toFixed(1)} H ${(beaconX + 60).toFixed(1)} L ${(beaconX + 66).toFixed(1)} ${(beaconY + 5).toFixed(1)} V ${(beaconY + 17).toFixed(1)} L ${(beaconX + 60).toFixed(1)} ${(beaconY + 23).toFixed(1)} H ${(beaconX - 60).toFixed(1)} L ${(beaconX - 66).toFixed(1)} ${(beaconY + 17).toFixed(1)} Z" fill="#061D1A" fill-opacity="0.94" stroke="#10DC86" stroke-opacity="0.85" stroke-width="1.15"/>
+  <text x="${beaconX.toFixed(1)}" y="${(beaconY + 14.5).toFixed(1)}" text-anchor="middle" fill="#A7F3D0" font-family="${MONO}" font-size="9.6" font-weight="800" letter-spacing="0.6">▲ PEAK · ${bestDay.count}/DAY</text>`
       : "";
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="432" viewBox="0 0 820 432" role="img" aria-label="Holographic 3D Contribution Terrain — ${totalContributions} contributions across 52 weeks">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="474" viewBox="0 0 820 474" role="img" aria-label="Orbital Holographic 3D Contribution Terrain — ${totalContributions} contributions across 52 weeks">
   <defs>
     <linearGradient id="cosmosBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#070D1A"/>
-      <stop offset="50%" stop-color="#0B1325"/>
-      <stop offset="100%" stop-color="#050811"/>
+      <stop offset="0%" stop-color="#060B17"/>
+      <stop offset="50%" stop-color="#0A1224"/>
+      <stop offset="100%" stop-color="#04070E"/>
     </linearGradient>
-    <radialGradient id="nebulaViolet" cx="16%" cy="22%" r="55%">
-      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#3B82F6" stop-opacity="0.07"/>
-      <stop offset="100%" stop-color="#050811" stop-opacity="0"/>
+    <linearGradient id="isoHudTop" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#152033"/>
+      <stop offset="100%" stop-color="#0A111F"/>
+    </linearGradient>
+    <linearGradient id="isoHudBot" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#09101C"/>
+      <stop offset="100%" stop-color="#131D2E"/>
+    </linearGradient>
+    <radialGradient id="nebulaViolet" cx="15%" cy="24%" r="55%">
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#3B82F6" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#04070E" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="nebulaCyan" cx="84%" cy="76%" r="58%">
-      <stop offset="0%" stop-color="#10DC86" stop-opacity="0.18"/>
-      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#050811" stop-opacity="0"/>
+    <radialGradient id="nebulaCyan" cx="85%" cy="74%" r="58%">
+      <stop offset="0%" stop-color="#10DC86" stop-opacity="0.20"/>
+      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#04070E" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="holoRim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.75"/>
-      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.8"/>
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.8"/>
+      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="holoRule" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.1"/>
+      <stop offset="30%" stop-color="#A78BFA" stop-opacity="0.75"/>
+      <stop offset="55%" stop-color="#00E5FF" stop-opacity="0.85"/>
+      <stop offset="80%" stop-color="#10DC86" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.1"/>
     </linearGradient>
     <linearGradient id="underGlow" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.35"/>
-      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.38"/>
+      <stop offset="0%" stop-color="#7C3AED" stop-opacity="0.38"/>
+      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.42"/>
     </linearGradient>
     <linearGradient id="slabLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#13223A"/>
-      <stop offset="100%" stop-color="#0A1324"/>
+      <stop offset="0%" stop-color="#162845"/>
+      <stop offset="100%" stop-color="#0A1426"/>
     </linearGradient>
     <linearGradient id="slabRight" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0D192B"/>
+      <stop offset="0%" stop-color="#0E1C31"/>
       <stop offset="100%" stop-color="#060C18"/>
     </linearGradient>
-    <!-- Crystal Tower Vertical Gradients (deep glowing base to luminous peak) -->
-    <linearGradient id="t1L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#6366F1"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient>
-    <linearGradient id="t1R" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#17153B"/></linearGradient>
-    <linearGradient id="t2L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#06B6D4"/><stop offset="100%" stop-color="#0C2A4D"/></linearGradient>
+    <linearGradient id="t1L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#818CF8"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient>
+    <linearGradient id="t1R" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#4F46E5"/><stop offset="100%" stop-color="#151336"/></linearGradient>
+    <linearGradient id="t2L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#0C2A4D"/></linearGradient>
     <linearGradient id="t2R" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#0284C7"/><stop offset="100%" stop-color="#081D38"/></linearGradient>
     <linearGradient id="t3L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#10DC86"/><stop offset="100%" stop-color="#064E3B"/></linearGradient>
-    <linearGradient id="t3R" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#04392C"/></linearGradient>
-    <linearGradient id="t4L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#5EEAD4"/><stop offset="45%" stop-color="#10DC86"/><stop offset="100%" stop-color="#065F46"/></linearGradient>
+    <linearGradient id="t3R" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#04382B"/></linearGradient>
+    <linearGradient id="t4L" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#6EE7B7"/><stop offset="45%" stop-color="#10DC86"/><stop offset="100%" stop-color="#065F46"/></linearGradient>
     <linearGradient id="t4R" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#2DD4BF"/><stop offset="50%" stop-color="#059669"/><stop offset="100%" stop-color="#044736"/></linearGradient>
     <linearGradient id="beamGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.75"/>
-      <stop offset="55%" stop-color="#00E5FF" stop-opacity="0.22"/>
+      <stop offset="0%" stop-color="#A7F3D0" stop-opacity="0.82"/>
+      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.25"/>
       <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="lidarSweep" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#00E5FF" stop-opacity="0"/>
       <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.16"/>
-      <stop offset="85%" stop-color="#6EE7B7" stop-opacity="0.34"/>
+      <stop offset="85%" stop-color="#6EE7B7" stop-opacity="0.38"/>
       <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0"/>
     </linearGradient>
+    <linearGradient id="cometGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#67E8F9" stop-opacity="0.9"/>
+    </linearGradient>
     <linearGradient id="spectrumBar" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#182130"/>
-      <stop offset="25%" stop-color="#6366F1"/>
+      <stop offset="0%" stop-color="#131C2D"/>
+      <stop offset="25%" stop-color="#818CF8"/>
       <stop offset="52%" stop-color="#22D3EE"/>
       <stop offset="78%" stop-color="#10DC86"/>
       <stop offset="100%" stop-color="#A7F3D0"/>
     </linearGradient>
-    <clipPath id="isoClip"><rect x="8" y="6" width="804" height="420" rx="20"/></clipPath>
+    <clipPath id="isoClip">
+      <path d="M 28 6 L 792 6 L 812 26 L 812 448 L 792 468 L 28 468 L 8 448 L 8 26 Z"/>
+    </clipPath>
   </defs>
 
-  <!-- Deep Space Backdrop + Twinkling Stars -->
+  <!-- Unified Chamfered Orbital Command Viewport -->
   <g clip-path="url(#isoClip)">
-    <rect x="8" y="6" width="804" height="420" fill="url(#cosmosBg)"/>
-    <rect x="8" y="6" width="804" height="420" fill="url(#nebulaViolet)"/>
-    <rect x="8" y="6" width="804" height="420" fill="url(#nebulaCyan)"/>
-    ${starsSvg}
+    <rect x="8" y="6" width="804" height="462" fill="url(#cosmosBg)"/>
+    <rect x="8" y="6" width="804" height="462" fill="url(#nebulaViolet)"/>
+    <rect x="8" y="6" width="804" height="462" fill="url(#nebulaCyan)"/>
 
-    <!-- Subtle Animated Holographic LiDAR Scan Wave -->
-    <g opacity="0.75">
-      <polygon points="-140,56 -55,56 -115,380 -200,380" fill="url(#lidarSweep)">
-        <animateTransform attributeName="transform" type="translate" values="0 0;1060 0" dur="9.5s" repeatCount="indefinite"/>
+    <!-- Top Orbital HUD Plate -->
+    <rect x="8" y="6" width="804" height="52" fill="url(#isoHudTop)"/>
+    <rect x="8" y="58" width="804" height="1.5" fill="url(#holoRule)"/>
+
+    ${starsSvg}
+    ${rulerSvg}
+
+    <!-- Subtle Shooting Comet Streak across upper cosmos -->
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;0.85;0;0" keyTimes="0;0.14;0.20;0.28;1" dur="9s" repeatCount="indefinite"/>
+      <line x1="120" y1="74" x2="188" y2="96" stroke="url(#cometGrad)" stroke-width="1.6" stroke-linecap="round">
+        <animateTransform attributeName="transform" type="translate" values="0 0;0 0;220 68;220 68;0 0" keyTimes="0;0.14;0.28;0.99;1" dur="9s" repeatCount="indefinite"/>
+      </line>
+    </g>
+
+    <!-- Animated Holographic LiDAR Scan Wave -->
+    <g opacity="0.78">
+      <polygon points="-140,60 -52,60 -122,420 -210,420" fill="url(#lidarSweep)">
+        <animateTransform attributeName="transform" type="translate" values="0 0;1070 0" dur="9.5s" repeatCount="indefinite"/>
       </polygon>
     </g>
+
+    <!-- Levitating Dual-Tier 3D Crystal Landscape -->
+    ${plinthSvg}
+    ${barsSvg}
+    ${beamsSvg}
+    ${monthLabelsSvg}
+    ${dayLabelsSvg}
+    ${peakCalloutSvg}
+
+    <!-- Bottom Orbital Telemetry Deck -->
+    <rect x="8" y="420" width="804" height="48" fill="url(#isoHudBot)"/>
+    <rect x="8" y="420" width="804" height="1.2" fill="url(#holoRule)" opacity="0.55"/>
   </g>
 
-  <!-- Outer Glowing Glass Border + Sci-Fi HUD Corner Reticles -->
-  <rect x="8.7" y="6.7" width="802.6" height="418.6" rx="19.3" fill="none" stroke="url(#holoRim)" stroke-opacity="0.45" stroke-width="1.25"/>
-  <path d="M 22 30 V 20 H 32 M 798 30 V 20 H 788 M 22 402 V 412 H 32 M 798 402 V 412 H 788" fill="none" stroke="#00E5FF" stroke-opacity="0.45" stroke-width="1.3" stroke-linecap="round"/>
+  <!-- Outer Chamfered Neon Frame + Corner Tactical Reticles -->
+  <path d="M 28 6.7 L 792 6.7 L 811.3 26 L 811.3 448 L 792 467.3 L 28 467.3 L 8.7 448 L 8.7 26 Z" fill="none" stroke="url(#holoRim)" stroke-opacity="0.55" stroke-width="1.35"/>
+  <path d="M 16 42 V 29 L 30 15 H 52 M 804 42 V 29 L 790 15 H 768 M 16 432 V 445 L 30 459 H 52 M 804 432 V 445 L 790 459 H 768" fill="none" stroke="#A78BFA" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round"/>
 
-  <!-- Orbital Top HUD Bar -->
+  <!-- Top Orbital HUD Content -->
   <g transform="translate(34, 24)">
-    <circle cx="8" cy="8" r="7" fill="none" stroke="#00E5FF" stroke-opacity="0.45" stroke-width="1"/>
-    <circle cx="8" cy="8" r="2.8" fill="#00E5FF">
-      <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/>
+    <circle cx="8" cy="8" r="7.5" fill="none" stroke="#00E5FF" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="4 3">
+      <animateTransform attributeName="transform" type="rotate" from="0 8 8" to="360 8 8" dur="12s" repeatCount="indefinite"/>
     </circle>
-    <text x="24" y="12.5" fill="#F0F6FC" font-family="${FONT}" font-size="14.5" font-weight="700" letter-spacing="0.2">Holographic 3D Contribution Terrain</text>
-    <text x="292" y="12" fill="#5D728F" font-family="${MONO}" font-size="9.8" font-weight="600" letter-spacing="1">// LIDAR 52W</text>
+    <circle cx="8" cy="8" r="2.8" fill="#00E5FF"/>
+    <text x="24" y="12.5" fill="#F0F6FC" font-family="${FONT}" font-size="14.5" font-weight="700" letter-spacing="0.2">Orbital 3D Contribution Terrain</text>
+    <text x="262" y="12" fill="#5D728F" font-family="${MONO}" font-size="9.6" font-weight="700" letter-spacing="1">// ISO-30° · 52W</text>
   </g>
 
-  <!-- Right Live Telemetry Chips -->
-  <rect x="522" y="21" width="130" height="22" rx="11" fill="#10DC86" fill-opacity="0.12" stroke="#10DC86" stroke-opacity="0.4" stroke-width="1"/>
-  <text x="587" y="35.2" text-anchor="middle" fill="#6EE7B7" font-family="${MONO}" font-size="9.6" font-weight="700">${totalContributions} CONTRIBUTIONS</text>
+  <!-- Right Frosted Micro Telemetry Chips -->
+  <rect x="466" y="21" width="106" height="22" rx="11" fill="#10DC86" fill-opacity="0.12" stroke="#10DC86" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="519" y="35.2" text-anchor="middle" fill="#6EE7B7" font-family="${MONO}" font-size="9.5" font-weight="700">${totalContributions} TOTAL</text>
 
-  <rect x="662" y="21" width="124" height="22" rx="11" fill="#A78BFA" fill-opacity="0.12" stroke="#A78BFA" stroke-opacity="0.4" stroke-width="1"/>
-  <text x="724" y="35.2" text-anchor="middle" fill="#DDD6FE" font-family="${MONO}" font-size="9.6" font-weight="700">${activeDays} ACTIVE DAYS</text>
+  <rect x="580" y="21" width="102" height="22" rx="11" fill="#00E5FF" fill-opacity="0.11" stroke="#00E5FF" stroke-opacity="0.38" stroke-width="1"/>
+  <text x="631" y="35.2" text-anchor="middle" fill="#67E8F9" font-family="${MONO}" font-size="9.5" font-weight="700">${activeDays} ACTIVE</text>
 
-  <!-- Floating Isometric Crystal Landscape -->
-  ${plinthSvg}
-  ${barsSvg}
-  ${beamsSvg}
-  ${monthLabelsSvg}
-  ${peakCalloutSvg}
+  <rect x="690" y="21" width="98" height="22" rx="11" fill="#A78BFA" fill-opacity="0.12" stroke="#A78BFA" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="739" y="35.2" text-anchor="middle" fill="#DDD6FE" font-family="${MONO}" font-size="9.5" font-weight="700">${longestStreak}D STREAK</text>
 
-  <!-- Bottom Holographic Spectrum Telemetry Bar -->
-  <line x1="34" y1="384" x2="786" y2="384" stroke="#182538" stroke-width="1"/>
+  <!-- Bottom Orbital Telemetry Content -->
+  <text x="32" y="448" fill="#6E829B" font-family="${MONO}" font-size="9.8" font-weight="700" letter-spacing="0.8">SPECTRUM</text>
+  <rect x="104" y="440" width="136" height="8" rx="4" fill="url(#spectrumBar)" stroke="#23334B" stroke-width="0.8"/>
+  <text x="249" y="448" fill="#6EE7B7" font-family="${MONO}" font-size="9.5" font-weight="700">PEAK</text>
 
-  <text x="34" y="405" fill="#6E829B" font-family="${MONO}" font-size="9.8" font-weight="700" letter-spacing="0.8">SPECTRUM</text>
-  <rect x="106" y="397" width="134" height="8" rx="4" fill="url(#spectrumBar)" stroke="#23334B" stroke-width="0.8"/>
-  <text x="249" y="405" fill="#6EE7B7" font-family="${MONO}" font-size="9.5" font-weight="700">PEAK</text>
-
-  <circle cx="536" cy="401.5" r="3" fill="#00E5FF">
+  <circle cx="332" cy="444.5" r="3.2" fill="#00E5FF">
     <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
   </circle>
-  <text x="546" y="405" fill="#8EA2BA" font-family="${MONO}" font-size="9.8" font-weight="600" letter-spacing="0.6">SCAN ACTIVE · PEAK MONTH: ${esc(peakMonth.label.toUpperCase())}</text>
+  <text x="342" y="448" fill="#9FB0C3" font-family="${MONO}" font-size="9.8" font-weight="700" letter-spacing="0.6">LIDAR SWEEP ACTIVE</text>
+
+  <text x="788" y="448" text-anchor="end" fill="#8EA2BA" font-family="${MONO}" font-size="9.8" font-weight="700" letter-spacing="0.6">PEAK MONTH: ${esc(peakMonth.label.toUpperCase())} (${peakMonth.count})</text>
 </svg>
 `;
 }
@@ -1287,11 +1466,12 @@ async function main() {
   });
   fs.writeFileSync(path.join(OUT_DIR, "contribution-arcade.svg"), arcadeSvg, "utf8");
 
-  // 4. Write Bespoke Isometric 3D Contribution Landscape SVG
+  // 4. Write Bespoke Orbital Holographic 3D Contribution Landscape SVG
   const contrib3dSvg = makeContribution3DLandscape({
     days: contribData?.days || [],
     totalContributions,
     activeDays: analyzed.activeDays,
+    longestStreak: analyzed.longestStreak,
     peakMonth: analyzed.peakMonth,
   });
   fs.writeFileSync(path.join(OUT_DIR, "contribution-3d.svg"), contrib3dSvg, "utf8");
