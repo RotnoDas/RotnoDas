@@ -10,10 +10,12 @@
   <img width="100%" src="./assets/hero-banner.svg" alt="Rotno Chandra Das — Full-Stack Developer, Machine Learning Researcher"/>
 </a>
 
-<!-- ANIMATED INTRO -->
-<a href="https://rotnochandradas.vercel.app">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=2400&pause=800&color=00E5FF&center=true&vCenter=true&repeat=true&width=840&height=34&lines=Full-Stack+Developer+%7C+Next.js+%7C+MERN;Mobile+App+Developer+%7C+Flutter+%7C+React+Native;Machine+Learning+%E2%80%A2+Healthcare+AI+Researcher;Domain+Adaptation+%E2%80%A2+Explainable+AI+%E2%80%A2+Robust+ML" alt="Animated Intro"/>
-</a>
+<!-- ANIMATED LIVE TICKER -->
+<p align="center">
+  <a href="https://rotnochandradas.vercel.app">
+    <img width="100%" src="./assets/live-ticker.svg" alt="Live focus ticker — Full-Stack Developer, Machine Learning Researcher, Explainable AI"/>
+  </a>
+</p>
 
 <!-- PRIMARY PILL LINKS -->
 <p align="center">
@@ -44,7 +46,7 @@
 
 <p align="center">
   <a href="https://rotnochandradas.vercel.app">
-    <img width="96%" src="./assets/about-bio.svg" alt="About Rotno Chandra Das — CSE Undergraduate at PUST, Full-Stack Developer and Machine Learning Researcher"/>
+    <img width="96%" src="./assets/about-bio.svg" alt="About Rotno Chandra Das — Full-Stack Developer and Machine Learning Researcher"/>
   </a>
 </p>
 
@@ -54,8 +56,7 @@
     <a href="https://rotnochandradas.vercel.app"><b>rotnochandradas.vercel.app</b></a> &nbsp;·&nbsp;
     <a href="https://rotnochandradas.vercel.app/projects"><b>Projects</b></a> &nbsp;·&nbsp;
     <a href="https://rotnochandradas.vercel.app/research"><b>Research Lab</b></a> &nbsp;·&nbsp;
-    <a href="https://rotnochandradas.vercel.app/resume"><b>Resume</b></a> &nbsp;·&nbsp;
-    <a href="https://www.pust.ac.bd/"><b>PUST</b></a>
+    <a href="https://rotnochandradas.vercel.app/resume"><b>Resume</b></a>
   </sub>
 </p>
 
