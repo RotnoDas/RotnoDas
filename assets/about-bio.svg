@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="164" viewBox="0 0 820 164" role="img" aria-label="About Rotno Chandra Das — CSE Undergraduate at PUST, Full-Stack Developer and Machine Learning Researcher">
+  <defs>
+    <linearGradient id="aboutBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#151D29"/>
+      <stop offset="55%" stop-color="#101621"/>
+      <stop offset="100%" stop-color="#0D121B"/>
+    </linearGradient>
+    <radialGradient id="aboutGlow" cx="6%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.14"/>
+      <stop offset="60%" stop-color="#58A6FF" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#0D121B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accentRail" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="50%" stop-color="#58A6FF"/>
+      <stop offset="100%" stop-color="#10DC86"/>
+    </linearGradient>
+    <linearGradient id="hlGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#60D5FF"/>
+      <stop offset="100%" stop-color="#10DC86"/>
+    </linearGradient>
+    <clipPath id="aboutClip">
+      <rect x="8" y="4" width="804" height="156" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#aboutClip)">
+    <rect x="8" y="4" width="804" height="156" fill="url(#aboutBg)"/>
+    <rect x="8" y="4" width="804" height="156" fill="url(#aboutGlow)"/>
+    <rect x="8" y="4" width="4.5" height="156" fill="url(#accentRail)"/>
+  </g>
+  <rect x="8.6" y="4.6" width="802.8" height="154.8" rx="17.4" fill="none" stroke="#283548" stroke-width="1.15"/>
+
+  <!-- Top Editorial Eyebrow -->
+  <text x="36" y="34" fill="#58A6FF" font-family="'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8" font-weight="700" letter-spacing="1.4">B.SC. IN CSE  ·  PABNA UNIVERSITY OF SCIENCE &amp; TECHNOLOGY (PUST)</text>
+
+  <!-- Primary Editorial Headline with Serif Italic Accent -->
+  <text x="36" y="72" fill="#F8FAFC" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="21.5" font-weight="600" letter-spacing="-0.2">
+    Engineering <tspan fill="url(#hlGrad)" font-family="Georgia, 'Palatino Linotype', 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="23.5">scalable software systems</tspan> and researching
+  </text>
+  <text x="36" y="102" fill="#F8FAFC" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="21.5" font-weight="600" letter-spacing="-0.2">
+    <tspan fill="url(#hlGrad)" font-family="Georgia, 'Palatino Linotype', 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="23.5">practical, interpretable AI</tspan> for real-world impact.
+  </text>
+
+  <!-- Refined Sub-statement -->
+  <text x="36" y="136" fill="#9FB0C3" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" letter-spacing="0.15">
+    Bridging full-stack Next.js, MERN &amp; mobile engineering with Healthcare AI, Domain Adaptation, Explainable AI &amp; Robust ML.
+  </text>
+</svg>

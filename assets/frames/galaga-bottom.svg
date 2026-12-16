@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="40" viewBox="0 0 820 40" role="img" aria-label="Galaga Arcade Control Deck Legend">
+  <defs>
+    <linearGradient id="deckBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#070B12"/>
+      <stop offset="100%" stop-color="#121925"/>
+    </linearGradient>
+    <linearGradient id="deckGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#A78BFA" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M 0.75 0 L 819.25 0 L 819.25 24 Q 819.25 39.25 804 39.25 L 16 39.25 Q 0.75 39.25 0.75 24 Z" fill="url(#deckBg)" stroke="#283548" stroke-width="1.15"/>
+  <rect x="0.75" y="0" width="818.5" height="1.2" fill="url(#deckGlow)" opacity="0.65"/>
+
+  <!-- Left Legend -->
+  <text x="20" y="24" fill="#7D8590" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="600" letter-spacing="0.6">INTENSITY</text>
+  <rect x="94" y="15.5" width="11" height="11" rx="2.5" fill="#161B22" stroke="#2D3748" stroke-width="0.8"/>
+  <rect x="110" y="15.5" width="11" height="11" rx="2.5" fill="#0E4429"/>
+  <rect x="126" y="15.5" width="11" height="11" rx="2.5" fill="#006D32"/>
+  <rect x="142" y="15.5" width="11" height="11" rx="2.5" fill="#26A641"/>
+  <rect x="158" y="15.5" width="11" height="11" rx="2.5" fill="#39D353"/>
+  <text x="178" y="24" fill="#7D8590" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600">MAX</text>
+
+  <!-- Center Ship Telemetry -->
+  <text x="410" y="24" text-anchor="middle" fill="#9FB0C3" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="600" letter-spacing="0.9">GALAGA MK-IV  ·  52-WEEK STARFIELD</text>
+
+  <!-- Right Engine Status -->
+  <circle cx="644" cy="20.5" r="3.2" fill="#00E5FF"/>
+  <text x="800" y="24" text-anchor="end" fill="#8B949E" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="600" letter-spacing="0.6">AUTO-PLAY · DAILY SYNC</text>
+</svg>

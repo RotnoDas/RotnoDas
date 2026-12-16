@@ -495,6 +495,251 @@ function makeAnalyticsDashboard({
 `;
 }
 
+function makeGalagaTopHud({ totalContributions, activeDays, longestStreak }) {
+  const score = String(totalContributions).padStart(6, "0");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="52" viewBox="0 0 820 52" role="img" aria-label="Galaga Contribution Arcade HUD — Score ${totalContributions}">
+  <defs>
+    <linearGradient id="hudBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#161E2C"/>
+      <stop offset="78%" stop-color="#0C111B"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="neonRule" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.15"/>
+      <stop offset="30%" stop-color="#00E5FF" stop-opacity="0.75"/>
+      <stop offset="55%" stop-color="#A78BFA" stop-opacity="0.8"/>
+      <stop offset="80%" stop-color="#10DC86" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.15"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M 0.75 16 Q 0.75 0.75 16 0.75 L 804 0.75 Q 819.25 0.75 819.25 16 L 819.25 52 L 0.75 52 Z" fill="url(#hudBg)" stroke="#283548" stroke-width="1.15"/>
+  <rect x="1" y="50.5" width="818" height="1.5" fill="url(#neonRule)"/>
+
+  <!-- Arcade Cabinet LEDs -->
+  <circle cx="22" cy="25" r="4" fill="#FF5F56"/>
+  <circle cx="36" cy="25" r="4" fill="#FFBD2E"/>
+  <circle cx="50" cy="25" r="4" fill="#10DC86"/>
+
+  <!-- Mini Pixel Galaga Fighter -->
+  <g transform="translate(68, 16)">
+    <rect x="7" y="0" width="2" height="4" fill="#E6EDF3"/>
+    <rect x="5" y="4" width="6" height="4" fill="#E6EDF3"/>
+    <rect x="2" y="8" width="12" height="4" fill="#E6EDF3"/>
+    <rect x="0" y="10" width="3" height="6" fill="#58A6FF"/>
+    <rect x="13" y="10" width="3" height="6" fill="#58A6FF"/>
+    <rect x="6" y="7" width="4" height="3" fill="#FF4B4B"/>
+    <rect x="4" y="12" width="2" height="3" fill="#FF4B4B"/>
+    <rect x="10" y="12" width="2" height="3" fill="#FF4B4B"/>
+  </g>
+
+  <text x="95" y="29" fill="#00E5FF" font-family="${MONO}" font-size="11.5" font-weight="700" letter-spacing="1">1UP · ROTNODAS</text>
+
+  <!-- Center Live Arcade Telemetry -->
+  <text x="342" y="29" text-anchor="middle" fill="#7D8590" font-family="${MONO}" font-size="10.5" font-weight="700" letter-spacing="0.8">HIGH SCORE</text>
+  <text x="415" y="29" text-anchor="middle" fill="#F5C542" font-family="${MONO}" font-size="12.5" font-weight="800" letter-spacing="1.4">${score}</text>
+  <text x="530" y="29" text-anchor="middle" fill="#9FB0C3" font-family="${MONO}" font-size="10.5" font-weight="600" letter-spacing="0.8">STREAK ${longestStreak}D · ${activeDays}D ACTIVE</text>
+
+  <!-- Right Blinking Live Badge -->
+  <rect x="698" y="13.5" width="104" height="23" rx="11.5" fill="#10DC86" fill-opacity="0.12" stroke="#10DC86" stroke-opacity="0.45" stroke-width="1"/>
+  <circle cx="712" cy="25" r="3.2" fill="#10DC86">
+    <animate attributeName="opacity" values="1;0.2;1" dur="1.4s" repeatCount="indefinite"/>
+  </circle>
+  <text x="756" y="28.8" text-anchor="middle" fill="#10DC86" font-family="${MONO}" font-size="10" font-weight="700" letter-spacing="0.8">LIVE ARCADE</text>
+</svg>
+`;
+}
+
+function makeContribution3DLandscape({ days, totalContributions, activeDays, peakMonth }) {
+  // Organize days into Sunday-aligned weeks (up to 53 weeks)
+  const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
+  const weeks = [];
+  let currentWeek = new Array(7).fill(null);
+
+  for (const d of sorted) {
+    const dt = new Date(`${d.date}T00:00:00Z`);
+    const dow = dt.getUTCDay();
+    if (dow === 0 && currentWeek.some((c) => c !== null)) {
+      weeks.push(currentWeek);
+      currentWeek = new Array(7).fill(null);
+    }
+    currentWeek[dow] = d;
+  }
+  if (currentWeek.some((c) => c !== null)) {
+    weeks.push(currentWeek);
+  }
+  const grid = weeks.slice(-53);
+  const numWeeks = grid.length;
+
+  // Isometric projection parameters (fitted inside 804x396 dark-glass viewport)
+  const wx = 11.4;
+  const wy = 3.15;
+  const dx = -12.2;
+  const dy = 5.1;
+
+  // Center the 53x7 parallelogram cleanly inside x=[8..812]
+  const minRelX = 6 * dx; // -73.2
+  const maxRelX = (numWeeks - 1) * wx; // ~592.8
+  const spanX = maxRelX - minRelX;
+  const originX = 410 - spanX / 2 - minRelX;
+  const originY = 128;
+
+  const project = (w, d) => ({
+    x: originX + w * wx + d * dx,
+    y: originY + w * wy + d * dy,
+  });
+
+  // Base holographic plinth corners
+  const p0 = project(-0.85, -0.85);
+  const p1 = project(numWeeks - 0.15, -0.85);
+  const p2 = project(numWeeks - 0.15, 6.85);
+  const p3 = project(-0.85, 6.85);
+  const plinthDepth = 10;
+
+  const plinthSvg = `
+  <!-- Holographic 3D Base Plinth -->
+  <polygon points="${p3.x.toFixed(1)},${(p3.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4 + plinthDepth).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + 4 + plinthDepth).toFixed(1)}" fill="#0C1320" stroke="#1E2B3E" stroke-width="0.9"/>
+  <polygon points="${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4 + plinthDepth).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4 + plinthDepth).toFixed(1)}" fill="#080D16" stroke="#1B2638" stroke-width="0.9"/>
+  <polygon points="${p0.x.toFixed(1)},${(p0.y + 4).toFixed(1)} ${p1.x.toFixed(1)},${(p1.y + 4).toFixed(1)} ${p2.x.toFixed(1)},${(p2.y + 4).toFixed(1)} ${p3.x.toFixed(1)},${(p3.y + 4).toFixed(1)}" fill="#0E1523" stroke="url(#plinthRim)" stroke-width="1.2"/>`;
+
+  // Color palette by contribution tier (Top, Left-Front, Right-Front)
+  function tierPalette(count) {
+    if (count <= 0) return { top: "#182130", left: "#111824", right: "#0C111B", stroke: "#202B3D" };
+    if (count <= 2) return { top: "#3B82F6", left: "#2563EB", right: "#1D4ED8", stroke: "#60A5FA" };
+    if (count <= 5) return { top: "#22D3EE", left: "#06B6D4", right: "#0284C7", stroke: "#67E8F9" };
+    if (count <= 12) return { top: "#10DC86", left: "#059669", right: "#047857", stroke: "#6EE7B7" };
+    return { top: "#6EE7B7", left: "#10DC86", right: "#0D9488", stroke: "#CCFBF1" };
+  }
+
+  const vx1 = wx * 0.43;
+  const vy1 = wy * 0.43;
+  const vx2 = dx * 0.43;
+  const vy2 = dy * 0.43;
+
+  let barsSvg = "";
+  let bestDay = { count: 0, x: 410, y: 120, date: "" };
+
+  for (let w = 0; w < numWeeks; w++) {
+    for (let d = 0; d < 7; d++) {
+      const cell = grid[w][d];
+      const count = cell ? cell.count : 0;
+      const { x: cx, y: cy } = project(w, d);
+      const h = count <= 0 ? 3.5 : Math.min(72, 11 + Math.pow(count, 0.62) * 11.5);
+      const pal = tierPalette(count);
+
+      const b0x = cx - vx1 - vx2, b0y = cy - vy1 - vy2;
+      const b1x = cx + vx1 - vx2, b1y = cy + vy1 - vy2;
+      const b2x = cx + vx1 + vx2, b2y = cy + vy1 + vy2;
+      const b3x = cx - vx1 + vx2, b3y = cy - vy1 + vy2;
+
+      const t0y = b0y - h;
+      const t1y = b1y - h;
+      const t2y = b2y - h;
+      const t3y = b3y - h;
+
+      if (count > bestDay.count) {
+        bestDay = { count, x: cx, y: cy - h, date: cell?.date || "" };
+      }
+
+      const strokeAttr = count > 0 ? ` stroke="${pal.stroke}" stroke-opacity="0.32" stroke-width="0.55"` : ` stroke="${pal.stroke}" stroke-opacity="0.45" stroke-width="0.45"`;
+
+      barsSvg += `<polygon points="${b3x.toFixed(1)},${b3y.toFixed(1)} ${b2x.toFixed(1)},${b2y.toFixed(1)} ${b2x.toFixed(1)},${t2y.toFixed(1)} ${b3x.toFixed(1)},${t3y.toFixed(1)}" fill="${pal.left}"/>`;
+      barsSvg += `<polygon points="${b2x.toFixed(1)},${b2y.toFixed(1)} ${b1x.toFixed(1)},${b1y.toFixed(1)} ${b1x.toFixed(1)},${t1y.toFixed(1)} ${b2x.toFixed(1)},${t2y.toFixed(1)}" fill="${pal.right}"/>`;
+      barsSvg += `<polygon points="${b0x.toFixed(1)},${t0y.toFixed(1)} ${b1x.toFixed(1)},${t1y.toFixed(1)} ${b2x.toFixed(1)},${t2y.toFixed(1)} ${b3x.toFixed(1)},${t3y.toFixed(1)}" fill="${pal.top}"${strokeAttr}/>`;
+    }
+  }
+
+  // Month labels cleanly placed along the bottom-front edge (skip partial leading duplicate month at w=0)
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  let lastMonth = grid[0]?.find((c) => c !== null)
+    ? Number(grid[0].find((c) => c !== null).date.slice(5, 7)) - 1
+    : -1;
+  let monthLabelsSvg = "";
+  for (let w = 1; w < numWeeks; w++) {
+    const firstValid = grid[w].find((c) => c !== null);
+    if (!firstValid) continue;
+    const m = Number(firstValid.date.slice(5, 7)) - 1;
+    if (m !== lastMonth && w < numWeeks - 1) {
+      lastMonth = m;
+      const pt = project(w, 8.3);
+      monthLabelsSvg += `<text x="${pt.x.toFixed(1)}" y="${pt.y.toFixed(1)}" text-anchor="middle" fill="#7D8590" font-family="${MONO}" font-size="9.2" font-weight="600">${monthNames[m]}</text>`;
+    }
+  }
+
+  // Peak day floating callout beacon
+  const beaconX = Math.min(Math.max(bestDay.x, 96), 720);
+  const beaconY = Math.max(66, bestDay.y - 26);
+  const peakCalloutSvg =
+    bestDay.count > 0
+      ? `
+  <line x1="${bestDay.x.toFixed(1)}" y1="${(bestDay.y - 4).toFixed(1)}" x2="${bestDay.x.toFixed(1)}" y2="${(beaconY + 18).toFixed(1)}" stroke="#6EE7B7" stroke-opacity="0.65" stroke-dasharray="2 2" stroke-width="1"/>
+  <circle cx="${bestDay.x.toFixed(1)}" cy="${(bestDay.y - 3).toFixed(1)}" r="3.2" fill="#6EE7B7"/>
+  <rect x="${(beaconX - 52).toFixed(1)}" y="${(beaconY - 2).toFixed(1)}" width="104" height="20" rx="10" fill="#0D241E" stroke="#10DC86" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="${beaconX.toFixed(1)}" y="${(beaconY + 11.5).toFixed(1)}" text-anchor="middle" fill="#6EE7B7" font-family="${MONO}" font-size="9.5" font-weight="700">PEAK · ${bestDay.count} / DAY</text>`
+      : "";
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="398" viewBox="0 0 820 398" role="img" aria-label="Isometric 3D Contribution Landscape — ${totalContributions} contributions across 52 weeks">
+  <defs>
+    <linearGradient id="isoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#131B28"/>
+      <stop offset="50%" stop-color="#0C121D"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <radialGradient id="isoGlowL" cx="14%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="isoGlowR" cx="84%" cy="82%" r="58%">
+      <stop offset="0%" stop-color="#10DC86" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plinthRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#58A6FF" stop-opacity="0.5"/>
+      <stop offset="50%" stop-color="#00E5FF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.5"/>
+    </linearGradient>
+    <clipPath id="isoClip"><rect x="8" y="6" width="804" height="386" rx="18"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#isoClip)">
+    <rect x="8" y="6" width="804" height="386" fill="url(#isoBg)"/>
+    <rect x="8" y="6" width="804" height="386" fill="url(#isoGlowL)"/>
+    <rect x="8" y="6" width="804" height="386" fill="url(#isoGlowR)"/>
+  </g>
+  <rect x="8.6" y="6.6" width="802.8" height="384.8" rx="17.4" fill="none" stroke="#283548" stroke-width="1.15"/>
+
+  <!-- Viewport Top Bar -->
+  <circle cx="30" cy="30" r="4.5" fill="#A78BFA"/>
+  <text x="43" y="34.5" fill="#F0F6FC" font-family="${FONT}" font-size="14.5" font-weight="700">Isometric 3D Contribution Terrain</text>
+
+  <!-- Right Live Telemetry Chips -->
+  <rect x="520" y="19" width="132" height="22" rx="11" fill="#10DC86" fill-opacity="0.12" stroke="#10DC86" stroke-opacity="0.38" stroke-width="1"/>
+  <text x="586" y="33.2" text-anchor="middle" fill="#10DC86" font-family="${MONO}" font-size="9.8" font-weight="700">${totalContributions} CONTRIBUTIONS</text>
+
+  <rect x="662" y="19" width="132" height="22" rx="11" fill="#A78BFA" fill-opacity="0.12" stroke="#A78BFA" stroke-opacity="0.38" stroke-width="1"/>
+  <text x="728" y="33.2" text-anchor="middle" fill="#C4B5FD" font-family="${MONO}" font-size="9.8" font-weight="700">${activeDays} ACTIVE DAYS</text>
+
+  <!-- 3D Isometric Cityscape -->
+  ${plinthSvg}
+  ${barsSvg}
+  ${monthLabelsSvg}
+  ${peakCalloutSvg}
+
+  <!-- Bottom Elevation Legend -->
+  <line x1="28" y1="354" x2="792" y2="354" stroke="#1D2737" stroke-width="1"/>
+  <text x="30" y="375" fill="#7D8590" font-family="${MONO}" font-size="10" font-weight="600" letter-spacing="0.6">ELEVATION</text>
+  <rect x="106" y="366.5" width="11" height="11" rx="3" fill="#182130" stroke="#2A374C" stroke-width="0.8"/>
+  <rect x="123" y="366.5" width="11" height="11" rx="3" fill="#3B82F6"/>
+  <rect x="140" y="366.5" width="11" height="11" rx="3" fill="#22D3EE"/>
+  <rect x="157" y="366.5" width="11" height="11" rx="3" fill="#10DC86"/>
+  <rect x="174" y="366.5" width="11" height="11" rx="3" fill="#6EE7B7"/>
+  <text x="193" y="375" fill="#7D8590" font-family="${MONO}" font-size="9.8" font-weight="600">PEAK</text>
+
+  <text x="790" y="375" text-anchor="end" fill="#8B949E" font-family="${MONO}" font-size="10" font-weight="600" letter-spacing="0.6">52-WEEK ISOMETRIC PROJECTION  ·  PEAK MONTH: ${esc(peakMonth.label.toUpperCase())}</text>
+</svg>
+`;
+}
+
 async function main() {
   let followers = 7;
   let publicRepos = 43;
@@ -644,8 +889,25 @@ async function main() {
   });
   fs.writeFileSync(path.join(OUT_DIR, "github-analytics.svg"), dashboardSvg, "utf8");
 
+  // 3. Write Live Galaga Arcade Top HUD SVG
+  const galagaTopSvg = makeGalagaTopHud({
+    totalContributions,
+    activeDays: analyzed.activeDays,
+    longestStreak: analyzed.longestStreak,
+  });
+  fs.writeFileSync(path.join(OUT_DIR, "galaga-top.svg"), galagaTopSvg, "utf8");
+
+  // 4. Write Bespoke Isometric 3D Contribution Landscape SVG
+  const contrib3dSvg = makeContribution3DLandscape({
+    days: contribData?.days || [],
+    totalContributions,
+    activeDays: analyzed.activeDays,
+    peakMonth: analyzed.peakMonth,
+  });
+  fs.writeFileSync(path.join(OUT_DIR, "contribution-3d.svg"), contrib3dSvg, "utf8");
+
   console.log(
-    `Updated stats & analytics SVGs: contribs=${totalContributions}, repos=${publicRepos}, stars=${totalStars}, streak=${analyzed.longestStreak}d, activeDays=${analyzed.activeDays}, peakDay=${analyzed.peakWeekday}, peakMonth=${analyzed.peakMonth.label}(${analyzed.peakMonth.count})`
+    `Updated stats, analytics, arcade HUD & 3D landscape SVGs: contribs=${totalContributions}, repos=${publicRepos}, stars=${totalStars}, streak=${analyzed.longestStreak}d, activeDays=${analyzed.activeDays}, peakDay=${analyzed.peakWeekday}, peakMonth=${analyzed.peakMonth.label}(${analyzed.peakMonth.count})`
   );
 }
 

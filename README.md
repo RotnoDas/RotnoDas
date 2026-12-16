@@ -37,36 +37,30 @@
   <a href="https://www.webofscience.com/wos/author/record/RRJ-9510-2026"><img src="./assets/links/wos.svg" alt="Web of Science"/></a>
 </p>
 
-<!-- LIVE TELEMETRY STATS PILLS -->
-<p align="center">
-  <a href="https://github.com/RotnoDas?tab=followers"><img src="./assets/stats/followers.svg" alt="GitHub Followers"/></a>
-  &nbsp;&nbsp;
-  <a href="https://github.com/RotnoDas"><img src="./assets/stats/profile-views.svg" alt="Profile Views"/></a>
-  &nbsp;&nbsp;
-  <a href="https://github.com/RotnoDas?tab=repositories"><img src="./assets/stats/open-source.svg" alt="Open Source Active"/></a>
-</p>
-
 <br/>
 
 <!-- 01 · ABOUT & CORE FOCUS -->
 <img width="96%" src="./assets/headers/about.svg" alt="About and Core Focus"/>
 
 <p align="center">
-  <b>CSE Undergraduate @ <a href="https://www.pust.ac.bd/">PUST</a></b> • Full-Stack Developer • Machine Learning Researcher
+  <a href="https://rotnochandradas.vercel.app">
+    <img width="96%" src="./assets/about-bio.svg" alt="About Rotno Chandra Das — CSE Undergraduate at PUST, Full-Stack Developer and Machine Learning Researcher"/>
+  </a>
 </p>
 
 <p align="center">
-  I build scalable web and mobile applications while researching <b>Healthcare AI</b>, <b>Domain Adaptation</b>,
-  <b>Explainable AI</b>, and <b>Robust ML</b>.
-  <br/>
-  Explore my work on <a href="https://rotnochandradas.vercel.app"><b>rotnochandradas.vercel.app</b></a> ·
-  <a href="https://rotnochandradas.vercel.app/projects"><b>Projects</b></a> ·
-  <a href="https://rotnochandradas.vercel.app/research"><b>Research Lab</b></a> ·
-  <a href="https://rotnochandradas.vercel.app/resume"><b>Resume</b></a>
+  <sub>
+    <b>EXPLORE</b> &nbsp;·&nbsp;
+    <a href="https://rotnochandradas.vercel.app"><b>rotnochandradas.vercel.app</b></a> &nbsp;·&nbsp;
+    <a href="https://rotnochandradas.vercel.app/projects"><b>Projects</b></a> &nbsp;·&nbsp;
+    <a href="https://rotnochandradas.vercel.app/research"><b>Research Lab</b></a> &nbsp;·&nbsp;
+    <a href="https://rotnochandradas.vercel.app/resume"><b>Resume</b></a> &nbsp;·&nbsp;
+    <a href="https://www.pust.ac.bd/"><b>PUST</b></a>
+  </sub>
 </p>
 
 <p align="center">
-  <img width="94%" src="./assets/focus-areas.svg" alt="Core Engineering and Research Focus Areas"/>
+  <img width="96%" src="./assets/focus-areas.svg" alt="Core Engineering and Research Focus Areas"/>
 </p>
 
 <br/>
@@ -84,6 +78,14 @@
 <img width="96%" src="./assets/headers/analytics.svg" alt="GitHub Engineering Metrics"/>
 
 <p align="center">
+  <a href="https://github.com/RotnoDas?tab=followers"><img src="./assets/stats/followers.svg" alt="GitHub Followers"/></a>
+  &nbsp;&nbsp;
+  <a href="https://github.com/RotnoDas"><img src="./assets/stats/profile-views.svg" alt="Profile Views"/></a>
+  &nbsp;&nbsp;
+  <a href="https://github.com/RotnoDas?tab=repositories"><img src="./assets/stats/open-source.svg" alt="Open Source Active"/></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/RotnoDas">
     <img width="96%" src="./assets/stats/github-analytics.svg" alt="GitHub Engineering Metrics Dashboard"/>
   </a>
@@ -91,15 +93,11 @@
 
 <br/>
 
-<!-- 04 · GALAGA CONTRIBUTION GRAPH -->
+<!-- 04 · GALAGA CONTRIBUTION GRAPH (ARCADE CONSOLE) -->
 <img width="96%" src="./assets/headers/arcade.svg" alt="Galaga Contribution Graph"/>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph.svg">
-    <img width="100%" alt="Galaga contribution graph" src="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph-dark.svg">
-  </picture>
+  <img width="96%" src="./assets/stats/galaga-top.svg" alt="Galaga Arcade Console HUD"/><br/><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph-dark.svg"><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph.svg"><img width="96%" alt="Galaga contribution graph" src="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph-dark.svg"></picture><br/><img width="96%" src="./assets/frames/galaga-bottom.svg" alt="Galaga Arcade Control Deck"/>
 </p>
 
 <br/>
@@ -108,11 +106,9 @@
 <img width="96%" src="./assets/headers/calendar.svg" alt="3D Contribution Landscape"/>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./profile-3d-contrib/profile-night-rainbow.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./profile-3d-contrib/profile-green-animate.svg">
-    <img width="96%" alt="3D GitHub Contribution Calendar" src="./profile-3d-contrib/profile-night-rainbow.svg">
-  </picture>
+  <a href="https://github.com/RotnoDas">
+    <img width="96%" src="./assets/stats/contribution-3d.svg" alt="Isometric 3D Contribution Landscape"/>
+  </a>
 </p>
 
 <br/>
