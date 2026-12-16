@@ -533,36 +533,189 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
     return { fill: "#6EE7B7", stroke: "#FFFFFF", glow: true };
   }
 
-  // Pick 6 real active target columns distributed across the 52-week battlefield
-  const colPeaks = [];
+  // Build ordered clear sequence: left-to-right columns, bottom-to-top within each column
+  // so the starfighter always clears the closest front-row block first!
+  const columns = [];
   for (let w = 0; w < numWeeks; w++) {
-    let best = null;
-    for (let d = 0; d < 7; d++) {
+    const colBlocks = [];
+    for (let d = 6; d >= 0; d--) {
       const c = grid[w][d];
-      if (c && c.count > 0 && (!best || c.count > best.count)) {
-        best = { w, d, count: c.count, cx: startX + w * pitchX + cellW / 2, cy: startY + d * pitchY + cellH / 2 };
+      if (c && c.count > 0) {
+        colBlocks.push({
+          w,
+          d,
+          count: c.count,
+          x: startX + w * pitchX,
+          y: startY + d * pitchY,
+          cx: startX + w * pitchX + cellW / 2,
+          cy: startY + d * pitchY + cellH / 2,
+        });
       }
     }
-    if (best) colPeaks.push(best);
+    if (colBlocks.length > 0) {
+      columns.push({ w, cx: colBlocks[0].cx, blocks: colBlocks });
+    }
   }
 
-  const targets = [];
-  for (let z = 0; z < 6; z++) {
-    const lo = Math.floor((z * numWeeks) / 6);
-    const hi = Math.floor(((z + 1) * numWeeks) / 6);
-    const zoneBest = colPeaks
-      .filter((p) => p.w >= lo && p.w < hi)
-      .sort((a, b) => b.count - a.count)[0];
-    if (zoneBest) targets.push(zoneBest);
+  // Fallback if somehow zero active blocks exist
+  if (columns.length === 0) {
+    columns.push({
+      w: 26,
+      cx: 410,
+      blocks: [{ w: 26, d: 3, count: 1, x: 405, y: startY + 3 * pitchY, cx: 410, cy: startY + 3 * pitchY + cellH / 2 }],
+    });
   }
-  if (targets.length === 0) {
-    targets.push({ w: 26, d: 3, count: 10, cx: 410, cy: startY + 3 * pitchY + cellH / 2 });
+
+  // Compute exact normalized timeline across the 26s full-clear wave loop
+  const totalDur = 26;
+  const combatFrac = 0.885; // 0..0.885 clearing all blocks; 0.885..0.975 WAVE CLEARED; 0.975..1.0 respawn
+  const timelineEvents = [];
+  let cursor = 0.4; // brief initial beat at first column before firing
+
+  for (let ci = 0; ci < columns.length; ci++) {
+    const col = columns[ci];
+    if (ci > 0) {
+      const gap = col.w - columns[ci - 1].w;
+      const moveUnits = 0.55 + Math.min(2.0, gap * 0.22);
+      timelineEvents.push({ type: "move", fromX: columns[ci - 1].cx, toX: col.cx, startU: cursor, endU: cursor + moveUnits });
+      cursor += moveUnits;
+    }
+    for (const blk of col.blocks) {
+      const shotUnits = 1.0;
+      timelineEvents.push({ type: "shot", blk, startU: cursor, endU: cursor + shotUnits });
+      cursor += shotUnits;
+    }
   }
-  const targetSet = new Set(targets.map((t) => `${t.w}-${t.d}`));
+  const totalUnits = Math.max(1, cursor);
+  const uToT = (u) => (u / totalUnits) * combatFrac;
+
+  // Track exact hit time for every active block + build single-DOM-node SMIL tracks for Ship, Plasma Bolt, Muzzle Flash, Shockwave
+  const hitTimeMap = new Map();
+  const shipKT = ["0"];
+  const shipVals = [`${columns[0].cx.toFixed(1)} 288`];
+
+  const boltKT = ["0"];
+  const boltOp = ["0"];
+  const boltPos = [`${columns[0].cx.toFixed(1)} 264`];
+
+  const muzKT = ["0"];
+  const muzOp = ["0"];
+  const muzPos = [`${columns[0].cx.toFixed(1)} 263`];
+
+  const ringKT = ["0"];
+  const ringOp = ["0"];
+  const ringR = ["3"];
+  const ringCX = [columns[0].cx.toFixed(1)];
+  const ringCY = [columns[0].blocks[0].cy.toFixed(1)];
+
+  const topScorePopups = [];
+  const muzzleY = 263;
+  const eps = 0.0005;
+
+  let lastShipT = 0;
+  let lastBoltT = 0;
+  let lastMuzT = 0;
+  let lastRingT = 0;
+
+  function pushTrack(ktArr, lastRef, t, cb) {
+    const clamped = Math.min(0.999, Math.max(lastRef + 0.0001, t));
+    ktArr.push(clamped.toFixed(5));
+    cb();
+    return clamped;
+  }
+
+  for (const ev of timelineEvents) {
+    if (ev.type === "move") {
+      const t0 = uToT(ev.startU);
+      const t1 = uToT(ev.endU);
+      lastShipT = pushTrack(shipKT, lastShipT, t0, () => shipVals.push(`${ev.fromX.toFixed(1)} 288`));
+      lastShipT = pushTrack(shipKT, lastShipT, t1, () => shipVals.push(`${ev.toX.toFixed(1)} 288`));
+    } else if (ev.type === "shot") {
+      const { blk } = ev;
+      const tFire = uToT(ev.startU);
+      const tHit = uToT(ev.startU + 0.56);
+      const tBurstEnd = uToT(ev.startU + 0.96);
+      hitTimeMap.set(`${blk.w}-${blk.d}`, { tFire, tHit });
+
+      // Ensure ship holds steady at blk.cx during shot
+      if (tFire > lastShipT + 0.0002) {
+        lastShipT = pushTrack(shipKT, lastShipT, tFire, () => shipVals.push(`${blk.cx.toFixed(1)} 288`));
+      }
+
+      // Muzzle starburst flash at nose cannon
+      const tMuzEnd = uToT(ev.startU + 0.24);
+      lastMuzT = pushTrack(muzKT, lastMuzT, tFire - eps, () => {
+        muzOp.push("0");
+        muzPos.push(`${blk.cx.toFixed(1)} ${muzzleY}`);
+      });
+      lastMuzT = pushTrack(muzKT, lastMuzT, tFire, () => {
+        muzOp.push("1");
+        muzPos.push(`${blk.cx.toFixed(1)} ${muzzleY}`);
+      });
+      lastMuzT = pushTrack(muzKT, lastMuzT, tMuzEnd, () => {
+        muzOp.push("0");
+        muzPos.push(`${blk.cx.toFixed(1)} ${muzzleY}`);
+      });
+
+      // Realistic tapered plasma lance flying straight from muzzle to blk.cy
+      lastBoltT = pushTrack(boltKT, lastBoltT, tFire - eps, () => {
+        boltOp.push("0");
+        boltPos.push(`${blk.cx.toFixed(1)} ${muzzleY}`);
+      });
+      lastBoltT = pushTrack(boltKT, lastBoltT, tFire, () => {
+        boltOp.push("1");
+        boltPos.push(`${blk.cx.toFixed(1)} ${muzzleY}`);
+      });
+      lastBoltT = pushTrack(boltKT, lastBoltT, tHit, () => {
+        boltOp.push("1");
+        boltPos.push(`${blk.cx.toFixed(1)} ${blk.cy.toFixed(1)}`);
+      });
+      lastBoltT = pushTrack(boltKT, lastBoltT, tHit + eps, () => {
+        boltOp.push("0");
+        boltPos.push(`${blk.cx.toFixed(1)} ${blk.cy.toFixed(1)}`);
+      });
+
+      // Expanding neon impact shockwave right where the block is destroyed
+      lastRingT = pushTrack(ringKT, lastRingT, tHit - eps, () => {
+        ringOp.push("0");
+        ringR.push("3");
+        ringCX.push(blk.cx.toFixed(1));
+        ringCY.push(blk.cy.toFixed(1));
+      });
+      lastRingT = pushTrack(ringKT, lastRingT, tHit, () => {
+        ringOp.push("1");
+        ringR.push("5");
+        ringCX.push(blk.cx.toFixed(1));
+        ringCY.push(blk.cy.toFixed(1));
+      });
+      lastRingT = pushTrack(ringKT, lastRingT, tBurstEnd, () => {
+        ringOp.push("0");
+        ringR.push("21");
+        ringCX.push(blk.cx.toFixed(1));
+        ringCY.push(blk.cy.toFixed(1));
+      });
+
+      if (blk.count >= 8) {
+        topScorePopups.push({ blk, tHit });
+      }
+    }
+  }
+
+  // Return starfighter smoothly to center for victory banner, then back to Column 0 for Wave 2
+  const lastColX = columns[columns.length - 1].cx;
+  lastShipT = pushTrack(shipKT, lastShipT, combatFrac, () => shipVals.push(`${lastColX.toFixed(1)} 288`));
+  lastShipT = pushTrack(shipKT, lastShipT, 0.92, () => shipVals.push("410 288"));
+  lastShipT = pushTrack(shipKT, lastShipT, 0.965, () => shipVals.push("410 288"));
+  shipKT.push("1");
+  shipVals.push(`${columns[0].cx.toFixed(1)} 288`);
+
+  boltKT.push("1"); boltOp.push("0"); boltPos.push(`${columns[0].cx.toFixed(1)} ${muzzleY}`);
+  muzKT.push("1"); muzOp.push("0"); muzPos.push(`${columns[0].cx.toFixed(1)} ${muzzleY}`);
+  ringKT.push("1"); ringOp.push("0"); ringR.push("3"); ringCX.push(columns[0].cx.toFixed(1)); ringCY.push(columns[0].blocks[0].cy.toFixed(1));
 
   // Scrolling 2-layer warp starfield
   let starsSvg = "";
-  for (let i = 0; i < 44; i++) {
+  for (let i = 0; i < 42; i++) {
     const sx = 24 + ((i * 211 + 37) % 772);
     const sy0 = 64 + ((i * 79) % 245);
     const r = (i % 5 === 0 ? 1.4 : i % 3 === 0 ? 0.95 : 0.6).toFixed(2);
@@ -572,7 +725,7 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
     starsSvg += `<circle cx="${sx}" cy="${sy0}" r="${r}" fill="${col}" opacity="${op}"><animate attributeName="cy" values="62;332" dur="${dur}s" begin="-${((i * 1.1) % Number(dur)).toFixed(1)}s" repeatCount="indefinite"/></circle>`;
   }
 
-  // Synthwave perspective floor trench grid behind the starfighter (y=240..332)
+  // Synthwave perspective floor trench grid behind the starfighter
   let trenchSvg = "";
   for (let row = 0; row < 5; row++) {
     const y = 250 + row * 19;
@@ -585,152 +738,63 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
     trenchSvg += `<line x1="${topX}" y1="244" x2="${botX}" y2="334" stroke="#EC4899" stroke-opacity="0.11" stroke-width="0.8"/>`;
   }
 
-  // Render real 52x7 neon arcade energy blocks
-  let gridSvg = "";
+  // Render static dark empty base grid + destroyable active contribution blocks!
+  let baseGridSvg = "";
+  let activeBlocksSvg = "";
   for (let w = 0; w < numWeeks; w++) {
     for (let d = 0; d < 7; d++) {
-      const cell = grid[w][d];
-      const count = cell ? cell.count : 0;
       const x = startX + w * pitchX;
       const y = startY + d * pitchY;
-      const st = blockStyle(count);
-      const isTargeted = targetSet.has(`${w}-${d}`);
-      if (st.glow) {
-        gridSvg += `<rect x="${(x - 1.4).toFixed(1)}" y="${(y - 1.4).toFixed(1)}" width="${(cellW + 2.8).toFixed(1)}" height="${(cellH + 2.8).toFixed(1)}" rx="3.8" fill="${st.fill}" fill-opacity="0.24"/>`;
-      }
-      gridSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cellW}" height="${cellH}" rx="2.6" fill="${st.fill}" stroke="${st.stroke}" stroke-opacity="${count > 0 ? (isTargeted ? "0.95" : "0.52") : "0.5"}" stroke-width="${isTargeted ? "1" : "0.65"}"/>`;
-      if (count >= 13) {
-        gridSvg += `<rect x="${(x + 2.8).toFixed(1)}" y="${(y + 2.8).toFixed(1)}" width="5" height="5" rx="1.2" fill="#FFFFFF" fill-opacity="0.78"/>`;
-      } else if (count >= 6) {
-        gridSvg += `<rect x="${(x + 3.3).toFixed(1)}" y="${(y + 3.3).toFixed(1)}" width="4" height="4" rx="1" fill="#ECFDF5" fill-opacity="0.5"/>`;
+      // Permanent dark empty slot revealed once the active block above it is destroyed
+      baseGridSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cellW}" height="${cellH}" rx="2.6" fill="#0C1422" stroke="#182438" stroke-opacity="0.52" stroke-width="0.65"/>`;
+
+      const cell = grid[w][d];
+      const count = cell ? cell.count : 0;
+      if (count > 0) {
+        const st = blockStyle(count);
+        const timing = hitTimeMap.get(`${w}-${d}`);
+        const tHit = timing ? timing.tHit : combatFrac;
+        const tPre = Math.max(0.0005, tHit - 0.0012);
+        const tFlash = Math.min(0.96, tHit + 0.0022);
+        const tGone = Math.min(0.965, tHit + 0.004);
+        const ktBlock = `0;${tPre.toFixed(5)};${tGone.toFixed(5)};0.975;1`;
+        const ktFlash = `0;${tPre.toFixed(5)};${tHit.toFixed(5)};${tFlash.toFixed(5)};1`;
+
+        activeBlocksSvg += `<g>`;
+        activeBlocksSvg += `<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="${ktBlock}" dur="${totalDur}s" repeatCount="indefinite"/>`;
+        if (st.glow) {
+          activeBlocksSvg += `<rect x="${(x - 1.3).toFixed(1)}" y="${(y - 1.3).toFixed(1)}" width="${(cellW + 2.6).toFixed(1)}" height="${(cellH + 2.6).toFixed(1)}" rx="3.6" fill="${st.fill}" fill-opacity="0.24"/>`;
+        }
+        activeBlocksSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cellW}" height="${cellH}" rx="2.6" fill="${st.fill}" stroke="${st.stroke}" stroke-opacity="0.68" stroke-width="0.75"/>`;
+        if (count >= 10) {
+          activeBlocksSvg += `<rect x="${(x + 2.8).toFixed(1)}" y="${(y + 2.8).toFixed(1)}" width="5" height="5" rx="1.2" fill="#FFFFFF" fill-opacity="0.75"/>`;
+        }
+        activeBlocksSvg += `</g>`;
+
+        // Instant white-hot hit flash right when plasma bolt destroys this block
+        activeBlocksSvg += `<rect x="${(x - 1.5).toFixed(1)}" y="${(y - 1.5).toFixed(1)}" width="${(cellW + 3).toFixed(1)}" height="${(cellH + 3).toFixed(1)}" rx="3.5" fill="#FFFFFF" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="${ktFlash}" dur="${totalDur}s" repeatCount="indefinite"/></rect>`;
       }
     }
   }
 
-  // Choreograph 18s Starfighter strafe + lock-on reticles + double-tap plasma salvos + radial spark bursts + combo popups
-  const totalDur = 18;
-  const n = targets.length;
-  const shipXValues = [];
-  const shipKeyTimes = [];
-  let fxSvg = "";
+  // Floating golden score popups on big sprint blocks (top 12 highest kills)
+  const popupsSvg = topScorePopups
+    .sort((a, b) => b.blk.count - a.blk.count)
+    .slice(0, 12)
+    .map(({ blk, tHit }) => {
+      const t0 = Math.max(0.001, tHit - 0.001);
+      const tEnd = Math.min(0.96, tHit + 0.042);
+      const kt = `0;${t0.toFixed(5)};${tHit.toFixed(5)};${tEnd.toFixed(5)};1`;
+      const tag = blk.count >= 14 ? `+${blk.count} CRIT!` : `+${blk.count}`;
+      return `<text x="${blk.cx.toFixed(1)}" y="${(blk.cy - 6).toFixed(1)}" text-anchor="middle" fill="#FDE047" font-family="${MONO}" font-size="11" font-weight="800" opacity="0">
+        ${tag}
+        <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="${kt}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <animate attributeName="y" values="${(blk.cy - 5).toFixed(1)};${(blk.cy - 5).toFixed(1)};${(blk.cy - 8).toFixed(1)};${(blk.cy - 30).toFixed(1)};${(blk.cy - 30).toFixed(1)}" keyTimes="${kt}" dur="${totalDur}s" repeatCount="indefinite"/>
+      </text>`;
+    })
+    .join("");
 
-  for (let i = 0; i < n; i++) {
-    const t = targets[i];
-    const segStart = i / n;
-    const arrive = segStart + 0.32 / n;
-    const depart = segStart + 0.88 / n;
-    if (i === 0) {
-      shipXValues.push(t.cx.toFixed(1));
-      shipKeyTimes.push("0");
-    } else {
-      shipXValues.push(t.cx.toFixed(1));
-      shipKeyTimes.push(arrive.toFixed(4));
-    }
-    shipXValues.push(t.cx.toFixed(1));
-    shipKeyTimes.push(depart.toFixed(4));
-
-    const lockStart = i === 0 ? 0.001 : arrive;
-    const fire1Start = i === 0 ? 0.02 / n : arrive + 0.02 / n;
-    const hit1Time = fire1Start + 0.14 / n;
-    const fire2Start = hit1Time + 0.06 / n;
-    const hit2Time = fire2Start + 0.14 / n;
-    const burstEnd = Math.min(0.995, hit2Time + 0.28 / n);
-
-    const ktLock = `0;${Math.max(0.001, lockStart - 0.002).toFixed(4)};${lockStart.toFixed(4)};${depart.toFixed(4)};${Math.min(0.998, depart + 0.005).toFixed(4)};1`;
-    const ktMuzzle1 = `0;${Math.max(0.001, fire1Start - 0.002).toFixed(4)};${fire1Start.toFixed(4)};${Math.min(0.998, fire1Start + 0.05 / n).toFixed(4)};${Math.min(0.999, fire1Start + 0.06 / n).toFixed(4)};1`;
-    const ktMuzzle2 = `0;${Math.max(0.001, fire2Start - 0.002).toFixed(4)};${fire2Start.toFixed(4)};${Math.min(0.998, fire2Start + 0.05 / n).toFixed(4)};${Math.min(0.999, fire2Start + 0.06 / n).toFixed(4)};1`;
-    const ktShot1 = `0;${Math.max(0.001, fire1Start - 0.002).toFixed(4)};${fire1Start.toFixed(4)};${hit1Time.toFixed(4)};${Math.min(0.998, hit1Time + 0.004).toFixed(4)};1`;
-    const ktShot2 = `0;${Math.max(0.001, fire2Start - 0.002).toFixed(4)};${fire2Start.toFixed(4)};${hit2Time.toFixed(4)};${Math.min(0.998, hit2Time + 0.004).toFixed(4)};1`;
-    const ktBurst = `0;${Math.max(0.001, hit1Time - 0.002).toFixed(4)};${hit1Time.toFixed(4)};${burstEnd.toFixed(4)};${Math.min(0.999, burstEnd + 0.004).toFixed(4)};1`;
-
-    const muzzleY = 263;
-    const hitY = t.cy;
-    const scoreTag = t.count >= 12 ? `+${t.count} CRIT!` : `+${t.count}`;
-
-    // 8 radial ember sparks exploding outward in all directions
-    const spAngles = [
-      { dx: -19, dy: -13, col: "#00E5FF" },
-      { dx: 19, dy: -13, col: "#6EE7B7" },
-      { dx: -17, dy: 14, col: "#FDE047" },
-      { dx: 17, dy: 14, col: "#EC4899" },
-      { dx: 0, dy: -22, col: "#FFFFFF" },
-      { dx: 0, dy: 20, col: "#38BDF8" },
-      { dx: -23, dy: 1, col: "#A78BFA" },
-      { dx: 23, dy: 1, col: "#10DC86" },
-    ];
-    const sparksSvg = spAngles
-      .map(
-        (s) => `<circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="1.7" fill="${s.col}">
-        <animate attributeName="cx" values="${t.cx.toFixed(1)};${t.cx.toFixed(1)};${t.cx.toFixed(1)};${(t.cx + s.dx).toFixed(1)};${(t.cx + s.dx).toFixed(1)};${t.cx.toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
-        <animate attributeName="cy" values="${t.cy.toFixed(1)};${t.cy.toFixed(1)};${t.cy.toFixed(1)};${(t.cy + s.dy).toFixed(1)};${(t.cy + s.dy).toFixed(1)};${t.cy.toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
-        <animate attributeName="r" values="2;2;2.2;0.4;0.4;2" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
-      </circle>`
-      )
-      .join("");
-
-    function renderPlasmaShot(ktShot, ktMuzzle) {
-      return `
-      <!-- Nose Cannon Muzzle Flash Starburst -->
-      <g opacity="0" transform="translate(${t.cx.toFixed(1)}, ${muzzleY})">
-        <animate attributeName="opacity" values="0;0;1;0;0;0" keyTimes="${ktMuzzle}" dur="${totalDur}s" repeatCount="indefinite"/>
-        <circle cx="0" cy="0" r="10" fill="#00E5FF" fill-opacity="0.32"/>
-        <path d="M 0 -11 L 2 -2 L 11 0 L 2 2 L 0 11 L -2 2 L -11 0 L -2 -2 Z" fill="#FFFFFF"/>
-      </g>
-      <!-- Realistic Tapered Energy Plasma Lance + Ionized Wake -->
-      <g opacity="0">
-        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="${ktShot}" dur="${totalDur}s" repeatCount="indefinite"/>
-        <g>
-          <animateTransform attributeName="transform" type="translate" values="${t.cx.toFixed(1)} ${muzzleY};${t.cx.toFixed(1)} ${muzzleY};${t.cx.toFixed(1)} ${muzzleY};${t.cx.toFixed(1)} ${hitY.toFixed(1)};${t.cx.toFixed(1)} ${hitY.toFixed(1)};${t.cx.toFixed(1)} ${muzzleY}" keyTimes="${ktShot}" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.15 0.85 0.35 1;0 0 1 1;0 0 1 1" dur="${totalDur}s" repeatCount="indefinite"/>
-          <!-- Outer Luminous Plasma Aura -->
-          <ellipse cx="0" cy="14" rx="5.5" ry="20" fill="url(#plasmaAura)"/>
-          <!-- Tapered Teardrop Plasma Bolt -->
-          <path d="M 0 -8 C 3.4 -3 3.2 7 1.3 20 L 0 38 L -1.3 20 C -3.2 7 -3.4 -3 0 -8 Z" fill="url(#laserGrad)"/>
-          <!-- White-Hot Plasma Core Tip -->
-          <ellipse cx="0" cy="-2" rx="1.9" ry="5.5" fill="#FFFFFF"/>
-        </g>
-      </g>`;
-    }
-
-    fxSvg += `
-    <!-- Target ${i + 1}: Cyber Lock-On Bracket Reticle -->
-    <g opacity="0">
-      <animate attributeName="opacity" values="0;0;0.95;0.95;0;0" keyTimes="${ktLock}" dur="${totalDur}s" repeatCount="indefinite"/>
-      <path d="M ${(t.cx - 10).toFixed(1)} ${(t.cy - 6).toFixed(1)} V ${(t.cy - 10).toFixed(1)} H ${(t.cx - 6).toFixed(1)} M ${(t.cx + 10).toFixed(1)} ${(t.cy - 6).toFixed(1)} V ${(t.cy - 10).toFixed(1)} H ${(t.cx + 6).toFixed(1)} M ${(t.cx - 10).toFixed(1)} ${(t.cy + 6).toFixed(1)} V ${(t.cy + 10).toFixed(1)} H ${(t.cx - 6).toFixed(1)} M ${(t.cx + 10).toFixed(1)} ${(t.cy + 6).toFixed(1)} V ${(t.cy + 10).toFixed(1)} H ${(t.cx + 6).toFixed(1)}" fill="none" stroke="#EC4899" stroke-width="1.35" stroke-linecap="round"/>
-      <line x1="${t.cx.toFixed(1)}" y1="${(t.cy + 12).toFixed(1)}" x2="${t.cx.toFixed(1)}" y2="262" stroke="#00E5FF" stroke-opacity="0.16" stroke-dasharray="3 4" stroke-width="0.85"/>
-    </g>
-
-    <!-- Target ${i + 1}: Realistic Plasma Cannon Shots -->
-    ${renderPlasmaShot(ktShot1, ktMuzzle1)}
-    ${renderPlasmaShot(ktShot2, ktMuzzle2)}
-
-    <!-- Target ${i + 1}: White-Core Impact Flash + Dual Shockwaves + 8 Radial Sparks + Score Popup -->
-    <g opacity="0">
-      <animate attributeName="opacity" values="0;0;1;0;0;0" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
-      <rect x="${(t.cx - 6.5).toFixed(1)}" y="${(t.cy - 6.5).toFixed(1)}" width="13" height="13" rx="3.2" fill="#FFFFFF" fill-opacity="0.88"/>
-      <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="4" fill="#6EE7B7" fill-opacity="0.45">
-        <animate attributeName="r" values="4;4;12;2;2;4" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
-      </circle>
-      <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="4" fill="none" stroke="#6EE7B7" stroke-width="2">
-        <animate attributeName="r" values="4;4;6;28;28;4" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
-      </circle>
-      <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="3" fill="none" stroke="#00E5FF" stroke-width="1.4">
-        <animate attributeName="r" values="3;3;4;19;19;3" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
-      </circle>
-      ${sparksSvg}
-      <text x="${t.cx.toFixed(1)}" y="${(t.cy - 9).toFixed(1)}" text-anchor="middle" fill="#FDE047" font-family="${MONO}" font-size="11.8" font-weight="800" letter-spacing="0.4">
-        ${scoreTag}
-        <animate attributeName="y" values="${(t.cy - 7).toFixed(1)};${(t.cy - 7).toFixed(1)};${(t.cy - 9).toFixed(1)};${(t.cy - 32).toFixed(1)};${(t.cy - 32).toFixed(1)};${(t.cy - 7).toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
-      </text>
-    </g>`;
-  }
-  shipXValues.push(targets[0].cx.toFixed(1));
-  shipKeyTimes.push("1");
-
-  const splineCount = shipKeyTimes.length - 1;
-  const shipSplines = Array(splineCount).fill("0.42 0 0.58 1").join(";");
-  const shipTranslateValues = shipXValues.map((x) => `${x} 288`).join(";");
-
-  // Shield meter segments (10 segments)
+  // Shield meter segments (8 segments)
   const litSegs = Math.round((shieldPct / 100) * 8);
   let shieldBarSvg = "";
   for (let s = 0; s < 8; s++) {
@@ -738,7 +802,7 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
     shieldBarSvg += `<rect x="${206 + s * 8}" y="25" width="5.5" height="9" rx="1.5" fill="${col}"/>`;
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="392" viewBox="0 0 820 392" role="img" aria-label="Galaga Cyber-Arcade Contribution Battle — Score ${totalContributions}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="392" viewBox="0 0 820 392" role="img" aria-label="Galaga Cyber-Arcade Contribution Battle — Clearing all ${activeDays} active days (${totalContributions} contributions)">
   <defs>
     <linearGradient id="cabBg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#060A14"/>
@@ -775,8 +839,8 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
     </linearGradient>
     <linearGradient id="laserGrad" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="28%" stop-color="#67E8F9"/>
-      <stop offset="68%" stop-color="#10DC86" stop-opacity="0.85"/>
+      <stop offset="30%" stop-color="#67E8F9"/>
+      <stop offset="70%" stop-color="#10DC86" stop-opacity="0.88"/>
       <stop offset="100%" stop-color="#10DC86" stop-opacity="0"/>
     </linearGradient>
     <radialGradient id="plasmaAura" cx="50%" cy="30%" r="60%">
@@ -798,7 +862,6 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
     <pattern id="crtLines" width="4" height="4" patternUnits="userSpaceOnUse">
       <rect width="4" height="1" fill="#FFFFFF" fill-opacity="0.035"/>
     </pattern>
-    <!-- Chamfered sci-fi arcade cabinet clip -->
     <clipPath id="cabClip">
       <path d="M 28 6 L 792 6 L 812 26 L 812 366 L 792 386 L 28 386 L 8 366 L 8 26 Z"/>
     </clipPath>
@@ -813,7 +876,6 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
 
     <!-- Top Cockpit HUD Plate -->
     <rect x="8" y="6" width="804" height="54" fill="url(#hudTopBg)"/>
-    <!-- Center Notched Scoreboard Bezel -->
     <path d="M 310 6 L 510 6 L 494 58 L 326 58 Z" fill="#0B1324" stroke="#283A54" stroke-width="1"/>
     <rect x="8" y="59" width="804" height="1.6" fill="url(#neonDivider)"/>
 
@@ -823,69 +885,97 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
       ${trenchSvg}
       <rect x="8" y="60" width="804" height="276" fill="url(#crtLines)"/>
 
-      <!-- Boss Mothership Squadron (Center Mothership + 2 Wing Escorts + Live Boss HP Bar) -->
+      <!-- Boss Mothership Squadron (HP drains to 0% as all ${activeDays} blocks are cleared!) -->
       <g>
         <animateTransform attributeName="transform" type="translate" values="170 86;650 86;170 86" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="14s" repeatCount="indefinite"/>
-        <!-- Boss HP Bar -->
+        <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.882;0.895;0.972;1" dur="${totalDur}s" repeatCount="indefinite"/>
         <rect x="-26" y="-18" width="52" height="4.5" rx="2.2" fill="#1E293B" stroke="#334155" stroke-width="0.6"/>
-        <rect x="-25.5" y="-17.5" width="38" height="3.5" rx="1.7" fill="url(#bossHpGrad)">
-          <animate attributeName="width" values="42;26;42" dur="6s" repeatCount="indefinite"/>
+        <rect x="-25.5" y="-17.5" width="51" height="3.5" rx="1.7" fill="url(#bossHpGrad)">
+          <animate attributeName="width" values="51;0;0;51" keyTimes="0;0.885;0.975;1" dur="${totalDur}s" repeatCount="indefinite"/>
         </rect>
-        <!-- Mothership Aura & Hull -->
         <ellipse cx="0" cy="4" rx="34" ry="8" fill="#EC4899" fill-opacity="0.18"/>
         <path d="M -18 2 Q 0 -13 18 2 Z" fill="#A78BFA" fill-opacity="0.72" stroke="#F3E8FF" stroke-width="1"/>
         <ellipse cx="0" cy="3.5" rx="26" ry="6" fill="#1E1B4B" stroke="#EC4899" stroke-width="1.35"/>
         <circle cx="-13" cy="3.5" r="2" fill="#00E5FF"><animate attributeName="opacity" values="1;0.2;1" dur="0.6s" repeatCount="indefinite"/></circle>
         <circle cx="0" cy="4.2" r="2.2" fill="#FDE047"><animate attributeName="opacity" values="0.2;1;0.2" dur="0.6s" repeatCount="indefinite"/></circle>
         <circle cx="13" cy="3.5" r="2" fill="#10DC86"><animate attributeName="opacity" values="1;0.2;1" dur="0.6s" repeatCount="indefinite"/></circle>
-        <!-- Escort Left Drone -->
         <g transform="translate(-54, 4)">
           <polygon points="0,-6 -10,4 0,1 10,4" fill="#312E81" stroke="#00E5FF" stroke-width="1"/>
           <circle cx="0" cy="-1" r="1.6" fill="#EC4899"/>
         </g>
-        <!-- Escort Right Drone -->
         <g transform="translate(54, 4)">
           <polygon points="0,-6 -10,4 0,1 10,4" fill="#312E81" stroke="#00E5FF" stroke-width="1"/>
           <circle cx="0" cy="-1" r="1.6" fill="#EC4899"/>
         </g>
       </g>
 
-      <!-- Real 52x7 Neon Contribution Matrix -->
-      ${gridSvg}
+      <!-- Static Empty Dark Grid Slots -->
+      ${baseGridSvg}
 
-      <!-- Synchronized Lock-On Reticles, Double-Tap Plasma Salvos, Shockwaves & Score Popups -->
-      ${fxSvg}
+      <!-- Destroyable Active Real Contribution Blocks (all ${activeDays} blocks get shot & removed!) -->
+      ${activeBlocksSvg}
+
+      <!-- Single Reusable Nose-Cannon Starburst Muzzle Flash -->
+      <g opacity="0">
+        <animate attributeName="opacity" values="${muzOp.join(";")}" keyTimes="${muzKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="${muzPos.join(";")}" keyTimes="${muzKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <circle cx="0" cy="0" r="10" fill="#00E5FF" fill-opacity="0.34"/>
+        <path d="M 0 -10 L 2 -2 L 10 0 L 2 2 L 0 10 L -2 2 L -10 0 L -2 -2 Z" fill="#FFFFFF"/>
+      </g>
+
+      <!-- Single Reusable Realistic Tapered Plasma Lance -->
+      <g opacity="0">
+        <animate attributeName="opacity" values="${boltOp.join(";")}" keyTimes="${boltKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <animateTransform attributeName="transform" type="translate" values="${boltPos.join(";")}" keyTimes="${boltKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <ellipse cx="0" cy="12" rx="5.2" ry="18" fill="url(#plasmaAura)"/>
+        <path d="M 0 -8 C 3.3 -3 3.1 7 1.3 18 L 0 34 L -1.3 18 C -3.1 7 -3.3 -3 0 -8 Z" fill="url(#laserGrad)"/>
+        <ellipse cx="0" cy="-2" rx="1.8" ry="5" fill="#FFFFFF"/>
+      </g>
+
+      <!-- Single Reusable Neon Shockwave Impact Ring -->
+      <g opacity="0">
+        <animate attributeName="opacity" values="${ringOp.join(";")}" keyTimes="${ringKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <circle cx="${columns[0].cx.toFixed(1)}" cy="${columns[0].blocks[0].cy.toFixed(1)}" r="4" fill="none" stroke="#6EE7B7" stroke-width="2">
+          <animate attributeName="cx" values="${ringCX.join(";")}" keyTimes="${ringKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
+          <animate attributeName="cy" values="${ringCY.join(";")}" keyTimes="${ringKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
+          <animate attributeName="r" values="${ringR.join(";")}" keyTimes="${ringKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
+        </circle>
+      </g>
+
+      <!-- Floating Golden Score Popups on Peak Kills -->
+      ${popupsSvg}
+
+      <!-- Wave Victory Banner (appears once all ${activeDays} blocks are cleared!) -->
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.888;0.902;0.964;0.976;1" dur="${totalDur}s" repeatCount="indefinite"/>
+        <rect x="215" y="142" width="390" height="62" rx="14" fill="#07191A" fill-opacity="0.93" stroke="#10DC86" stroke-width="1.4"/>
+        <text x="410" y="169" text-anchor="middle" fill="#6EE7B7" font-family="${MONO}" font-size="14.5" font-weight="800" letter-spacing="1.6">★  SECTOR CLEARED  ★</text>
+        <text x="410" y="191" text-anchor="middle" fill="#E2E8F0" font-family="${MONO}" font-size="10.5" font-weight="600" letter-spacing="1">${activeDays}/${activeDays} TARGETS DESTROYED · ${totalContributions} PTS</text>
+      </g>
 
       <!-- Bottom Neon Plasma Flight Rail -->
       <rect x="40" y="314" width="740" height="1.8" fill="url(#railGrad)"/>
 
-      <!-- Custom Sleek Glowing Cyber-Starfighter + Energy Deflector Dome -->
+      <!-- Custom Cyber-Starfighter with Nose Plasma Emitter & Deflector Shield -->
       <g>
-        <animateTransform attributeName="transform" type="translate" values="${shipTranslateValues}" keyTimes="${shipKeyTimes.join(";")}" calcMode="spline" keySplines="${shipSplines}" dur="${totalDur}s" repeatCount="indefinite"/>
-        <!-- Shimmering Energy Shield Arc -->
+        <animateTransform attributeName="transform" type="translate" values="${shipVals.join(";")}" keyTimes="${shipKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
         <path d="M -26 4 A 27 24 0 0 1 26 4" fill="none" stroke="#00E5FF" stroke-opacity="0.45" stroke-width="1.35" stroke-dasharray="6 3">
           <animate attributeName="stroke-opacity" values="0.55;0.2;0.55" dur="1.8s" repeatCount="indefinite"/>
         </path>
-        <!-- Ambient Ship Aura -->
         <ellipse cx="0" cy="4" rx="28" ry="13" fill="#00E5FF" fill-opacity="0.14"/>
-        <!-- Twin Flickering Afterburner Flames -->
         <polygon points="-9,12 -4,12 -6.5,25" fill="#00E5FF" opacity="0.9">
           <animate attributeName="points" values="-9,12 -4,12 -6.5,25;-9,12 -4,12 -6.5,18;-9,12 -4,12 -6.5,26;-9,12 -4,12 -6.5,25" dur="0.26s" repeatCount="indefinite"/>
         </polygon>
         <polygon points="4,12 9,12 6.5,25" fill="#10DC86" opacity="0.9">
           <animate attributeName="points" values="4,12 9,12 6.5,25;4,12 9,12 6.5,18;4,12 9,12 6.5,26;4,12 9,12 6.5,25" dur="0.26s" repeatCount="indefinite"/>
         </polygon>
-        <!-- Wing Twin Plasma Cannons -->
         <rect x="-13" y="-14" width="2.8" height="13" rx="1.2" fill="#00E5FF"/>
         <rect x="10.2" y="-14" width="2.8" height="13" rx="1.2" fill="#00E5FF"/>
-        <!-- Swept Starfighter Chassis -->
         <polygon points="0,-20 -20,9 -12,13 -5,7 5,7 12,13 20,9" fill="#1E293B" stroke="#60D5FF" stroke-width="1.35" stroke-linejoin="round"/>
-        <!-- Central Hull, Glowing Nose Plasma Emitter & Cockpit Core -->
         <polygon points="0,-22 -5.5,9 0,13 5.5,9" fill="#F1F5F9"/>
         <circle cx="0" cy="-21.5" r="3" fill="#00E5FF" fill-opacity="0.45"/>
         <circle cx="0" cy="-21.5" r="1.6" fill="#FFFFFF"/>
         <polygon points="0,-12 -3,1 0,5 3,1" fill="#EC4899"/>
-        <!-- Wingtip Navigation Strobes -->
         <circle cx="-18.5" cy="8.5" r="1.7" fill="#EC4899"><animate attributeName="opacity" values="1;0.2;1" dur="0.9s" repeatCount="indefinite"/></circle>
         <circle cx="18.5" cy="8.5" r="1.7" fill="#10DC86"><animate attributeName="opacity" values="0.2;1;0.2" dur="0.9s" repeatCount="indefinite"/></circle>
       </g>
@@ -931,18 +1021,18 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
   <rect x="150" y="356" width="11" height="11" rx="2.6" fill="#6EE7B7"/>
   <text x="169" y="365" fill="#6EE7B7" font-family="${MONO}" font-size="9.5" font-weight="700">MAX</text>
 
-  <!-- Center Animated Sector Radar Progress Bar -->
-  <text x="294" y="365" text-anchor="end" fill="#6E829B" font-family="${MONO}" font-size="9.5" font-weight="700">SEC-01</text>
+  <!-- Center Real-Time Wave Clear Progress Bar (fills 0% -> 100% as all ${activeDays} blocks are cleared!) -->
+  <text x="294" y="365" text-anchor="end" fill="#6E829B" font-family="${MONO}" font-size="9.5" font-weight="700">CLEAR</text>
   <rect x="304" y="359" width="212" height="5" rx="2.5" fill="#152033"/>
-  <rect x="304" y="359" width="64" height="5" rx="2.5" fill="url(#neonDivider)">
-    <animate attributeName="x" values="304;452;304" dur="${totalDur}s" repeatCount="indefinite"/>
+  <rect x="304" y="359" width="0" height="5" rx="2.5" fill="url(#neonDivider)">
+    <animate attributeName="width" values="0;212;212;0" keyTimes="0;0.885;0.975;1" dur="${totalDur}s" repeatCount="indefinite"/>
   </rect>
-  <text x="526" y="365" fill="#6E829B" font-family="${MONO}" font-size="9.5" font-weight="700">SEC-52</text>
+  <text x="526" y="365" fill="#6EE7B7" font-family="${MONO}" font-size="9.5" font-weight="700">100%</text>
 
-  <circle cx="654" cy="361.5" r="3.2" fill="#10DC86">
+  <circle cx="626" cy="361.5" r="3.2" fill="#10DC86">
     <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
   </circle>
-  <text x="790" y="365" text-anchor="end" fill="#8EA2BA" font-family="${MONO}" font-size="9.8" font-weight="700" letter-spacing="0.6">${activeDays} ACTIVE · AUTO-SYNC</text>
+  <text x="790" y="365" text-anchor="end" fill="#8EA2BA" font-family="${MONO}" font-size="9.8" font-weight="700" letter-spacing="0.6">${activeDays} TARGETS · AUTO-SYNC</text>
 </svg>
 `;
 }
