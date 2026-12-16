@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="36" viewBox="0 0 138 36" role="img" aria-label="ResearchGate">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#181E27"/>
+      <stop offset="100%" stop-color="#12171F"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="136.5" height="34.5" rx="17.25" fill="url(#bg)" stroke="#30363D" stroke-opacity="0.95" stroke-width="1.15"/>
+  <g transform="translate(14, 10)">
+    <rect x="1" y="1" width="14" height="14" rx="3.5" fill="#00CCBB" fill-opacity="0.18" stroke="#00CCBB" stroke-width="1.3"/>
+    <text x="8" y="11.1" text-anchor="middle" fill="#00CCBB" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="7.8" font-weight="800">RG</text>
+  </g>
+  <text x="38" y="22.5" fill="#E6EDF3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.15">ResearchGate</text>
+</svg>

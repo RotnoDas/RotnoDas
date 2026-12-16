@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="94" height="36" viewBox="0 0 94 36" role="img" aria-label="ORCID">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#181E27"/>
+      <stop offset="100%" stop-color="#12171F"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="92.5" height="34.5" rx="17.25" fill="url(#bg)" stroke="#30363D" stroke-opacity="0.95" stroke-width="1.15"/>
+  <g transform="translate(14, 10)">
+    <circle cx="8" cy="8" r="7" fill="#A6CE39"/>
+    <text x="8" y="11.3" text-anchor="middle" fill="#0D1117" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="8.8" font-weight="800">iD</text>
+  </g>
+  <text x="38" y="22.5" fill="#E6EDF3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.15">ORCID</text>
+</svg>

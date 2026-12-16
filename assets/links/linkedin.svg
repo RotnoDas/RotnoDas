@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="106" height="36" viewBox="0 0 106 36" role="img" aria-label="LinkedIn">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#181E27"/>
+      <stop offset="100%" stop-color="#12171F"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.75" y="0.75" width="104.5" height="34.5" rx="17.25" fill="url(#bg)" stroke="#30363D" stroke-opacity="0.95" stroke-width="1.15"/>
+  <g transform="translate(14, 10)">
+    <rect x="1" y="1" width="14" height="14" rx="3.2" fill="#0A66C2"/>
+    <circle cx="4.8" cy="5" r="1.15" fill="#FFFFFF"/>
+    <rect x="3.8" y="7.1" width="2" height="5.2" rx="0.5" fill="#FFFFFF"/>
+    <path d="M7.3 7.1h1.9v.8c.4-.6 1.1-1 2-1 1.5 0 2.3.9 2.3 2.5v2.9h-2V9.8c0-.7-.3-1.2-1-1.2s-1.2.5-1.2 1.2v2.5h-2V7.1z" fill="#FFFFFF"/>
+  </g>
+  <text x="38" y="22.5" fill="#E6EDF3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.15">LinkedIn</text>
+</svg>

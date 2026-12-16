@@ -1,11 +1,11 @@
 <!--
   Rotno Chandra Das — GitHub Profile README
-  Visual theme: GitHub Dark (#0D1117 / #161B22) · Blue (#58A6FF) · Cyan (#00E5FF) · Green (#39D353)
+  Visual theme: GitHub Dark (#0D1117 / #161B22) · Blue (#58A6FF) · Cyan (#00E5FF) · Emerald (#10DC86)
 -->
 
 <div align="center">
 
-<!-- HERO WAVE BANNER (no raw & characters to keep SVG XML strictly valid) -->
+<!-- HERO WAVE BANNER -->
 <a href="https://rotnochandradas.vercel.app">
   <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=230&color=0:0D1117,50:111827,100:0D1117&text=ROTNO%20CHANDRA%20DAS&fontColor=58A6FF&fontSize=42&fontAlignY=34&desc=Full-Stack%20Developer%20%E2%80%A2%20Mobile%20Engineer%20%E2%80%A2%20ML%20Researcher&descAlignY=56&descSize=16&animation=fadeIn" alt="Rotno Chandra Das"/>
 </a>
@@ -17,54 +17,38 @@
 
 <br/>
 
-<!-- PRIMARY LINKS (clean compact single row) -->
+<!-- PRIMARY PILL LINKS -->
 <p align="center">
-  <a href="https://rotnochandradas.vercel.app">
-    <img height="29" src="https://img.shields.io/badge/Portfolio-Visit-39D353?style=for-the-badge&logo=vercel&logoColor=white&labelColor=161B22" alt="Portfolio"/>
-  </a>
+  <a href="https://rotnochandradas.vercel.app"><img src="./assets/links/portfolio.svg" alt="Portfolio"/></a>
   &nbsp;&nbsp;
-  <a href="https://rotnochandradas.vercel.app/resume">
-    <img height="29" src="https://img.shields.io/badge/Resume-View-58A6FF?style=for-the-badge&logo=readthedocs&logoColor=white&labelColor=161B22" alt="Resume"/>
-  </a>
+  <a href="https://rotnochandradas.vercel.app/resume"><img src="./assets/links/resume.svg" alt="Resume"/></a>
   &nbsp;&nbsp;
-  <a href="https://www.linkedin.com/in/rotno-chandra-das">
-    <img height="29" src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&labelColor=161B22" alt="LinkedIn"/>
-  </a>
+  <a href="https://www.linkedin.com/in/rotno-chandra-das"><img src="./assets/links/linkedin.svg" alt="LinkedIn"/></a>
   &nbsp;&nbsp;
-  <a href="mailto:rotnodas47@gmail.com">
-    <img height="29" src="https://img.shields.io/badge/Email-Contact-EA4335?style=for-the-badge&logo=gmail&logoColor=white&labelColor=161B22" alt="Email"/>
-  </a>
+  <a href="mailto:rotnodas47@gmail.com"><img src="./assets/links/email.svg" alt="Email"/></a>
 </p>
 
-<!-- RESEARCH PROFILES (clean compact single row) -->
+<!-- RESEARCH PROFILE PILLS -->
 <p align="center">
-  <a href="https://scholar.google.com/citations?user=LLfejtMAAAAJ&hl=en">
-    <img height="28" src="https://img.shields.io/badge/Google%20Scholar-4285F4?style=for-the-badge&logo=googlescholar&logoColor=white" alt="Google Scholar"/>
-  </a>
+  <a href="https://scholar.google.com/citations?user=LLfejtMAAAAJ&hl=en"><img src="./assets/links/scholar.svg" alt="Google Scholar"/></a>
   &nbsp;&nbsp;
-  <a href="https://orcid.org/0009-0005-2931-0736">
-    <img height="28" src="https://img.shields.io/badge/ORCID-A6CE39?style=for-the-badge&logo=orcid&logoColor=white" alt="ORCID"/>
-  </a>
+  <a href="https://orcid.org/0009-0005-2931-0736"><img src="./assets/links/orcid.svg" alt="ORCID"/></a>
   &nbsp;&nbsp;
-  <a href="https://www.researchgate.net/profile/Rotno-Chandra-Das?ev=hdr_xprf">
-    <img height="28" src="https://img.shields.io/badge/ResearchGate-00CCBB?style=for-the-badge&logo=researchgate&logoColor=white" alt="ResearchGate"/>
-  </a>
+  <a href="https://www.researchgate.net/profile/Rotno-Chandra-Das?ev=hdr_xprf"><img src="./assets/links/researchgate.svg" alt="ResearchGate"/></a>
   &nbsp;&nbsp;
-  <a href="https://www.webofscience.com/wos/author/record/RRJ-9510-2026">
-    <img height="28" src="https://img.shields.io/badge/Web%20of%20Science-5E33BF?style=for-the-badge&logo=clarivate&logoColor=white" alt="Web of Science"/>
-  </a>
+  <a href="https://www.webofscience.com/wos/author/record/RRJ-9510-2026"><img src="./assets/links/wos.svg" alt="Web of Science"/></a>
 </p>
 
-<!-- LIVE GITHUB STATUS -->
+<!-- SUBTLE LIVE GITHUB METRICS -->
 <p align="center">
   <a href="https://github.com/RotnoDas?tab=followers">
-    <img height="26" src="https://img.shields.io/github/followers/RotnoDas?label=Followers&style=flat-square&logo=github&logoColor=white&labelColor=161B22&color=0D1117" alt="Followers"/>
+    <img height="22" src="https://img.shields.io/github/followers/RotnoDas?label=Followers&style=flat&logo=github&logoColor=8B949E&labelColor=161B22&color=21262D" alt="Followers"/>
   </a>
   &nbsp;&nbsp;
-  <img height="26" src="https://komarev.com/ghpvc/?username=RotnoDas&label=Profile%20Views&style=flat-square&color=00E5FF" alt="Profile Views"/>
+  <img height="22" src="https://komarev.com/ghpvc/?username=RotnoDas&label=Profile%20Views&style=flat&color=21262D" alt="Profile Views"/>
   &nbsp;&nbsp;
   <a href="https://github.com/RotnoDas?tab=repositories">
-    <img height="26" src="https://img.shields.io/badge/Open%20Source-Active-39D353?style=flat-square&logo=github&logoColor=white&labelColor=161B22" alt="Open Source"/>
+    <img height="22" src="https://img.shields.io/badge/Open%20Source-Active-10DC86?style=flat&logo=github&logoColor=8B949E&labelColor=161B22" alt="Open Source"/>
   </a>
 </p>
 
@@ -94,40 +78,9 @@
 
 <br/>
 
-<div align="center">
-
-<table>
-  <tr>
-    <td align="center" width="290">
-      <br/>
-      <b>⚡ Full-Stack & Mobile</b><br/>
-      <sub>Next.js, MERN, Flutter & React Native</sub>
-      <br/><br/>
-    </td>
-    <td align="center" width="290">
-      <br/>
-      <b>🩺 Healthcare AI</b><br/>
-      <sub>ML for meaningful healthcare applications</sub>
-      <br/><br/>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="290">
-      <br/>
-      <b>🔎 Explainable AI</b><br/>
-      <sub>Interpreting model decisions clearly</sub>
-      <br/><br/>
-    </td>
-    <td align="center" width="290">
-      <br/>
-      <b>🌐 Domain Adaptation & Robust ML</b><br/>
-      <sub>Reliable models under distribution shift</sub>
-      <br/><br/>
-    </td>
-  </tr>
-</table>
-
-</div>
+<p align="center">
+  <img width="92%" src="./assets/focus-areas.svg" alt="Core Engineering and Research Focus Areas"/>
+</p>
 
 <br/><br/>
 
@@ -154,17 +107,17 @@
 <h3 align="center">AI, Research & Data</h3>
 
 <p align="center">
-  <img height="29" src="https://img.shields.io/badge/NumPy-0D1117?style=for-the-badge&logo=numpy&logoColor=4DABCF" alt="NumPy"/>
+  <img src="./assets/tech/numpy.svg" alt="NumPy"/>
   &nbsp;&nbsp;
-  <img height="29" src="https://img.shields.io/badge/Pandas-0D1117?style=for-the-badge&logo=pandas&logoColor=E70488" alt="Pandas"/>
+  <img src="./assets/tech/pandas.svg" alt="Pandas"/>
   &nbsp;&nbsp;
-  <img height="29" src="https://img.shields.io/badge/scikit--learn-0D1117?style=for-the-badge&logo=scikitlearn&logoColor=F7931E" alt="scikit-learn"/>
+  <img src="./assets/tech/scikit-learn.svg" alt="scikit-learn"/>
   &nbsp;&nbsp;
-  <img height="29" src="https://img.shields.io/badge/OpenCV-0D1117?style=for-the-badge&logo=opencv&logoColor=5C3EE8" alt="OpenCV"/>
+  <img src="./assets/tech/opencv.svg" alt="OpenCV"/>
   &nbsp;&nbsp;
-  <img height="29" src="https://img.shields.io/badge/Streamlit-0D1117?style=for-the-badge&logo=streamlit&logoColor=FF4B4B" alt="Streamlit"/>
+  <img src="./assets/tech/streamlit.svg" alt="Streamlit"/>
   &nbsp;&nbsp;
-  <img height="29" src="https://img.shields.io/badge/Jupyter-0D1117?style=for-the-badge&logo=jupyter&logoColor=F37626" alt="Jupyter"/>
+  <img src="./assets/tech/jupyter.svg" alt="Jupyter"/>
 </p>
 
 <br/>
@@ -242,39 +195,23 @@
 <br/>
 
 <p align="center">
-  <a href="https://rotnochandradas.vercel.app">
-    <img height="29" src="https://img.shields.io/badge/Portfolio-39D353?style=for-the-badge&logo=vercel&logoColor=white" alt="Portfolio"/>
-  </a>
+  <a href="https://rotnochandradas.vercel.app"><img src="./assets/links/portfolio.svg" alt="Portfolio"/></a>
   &nbsp;&nbsp;
-  <a href="https://www.linkedin.com/in/rotno-chandra-das">
-    <img height="29" src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge" alt="LinkedIn"/>
-  </a>
+  <a href="https://rotnochandradas.vercel.app/resume"><img src="./assets/links/resume.svg" alt="Resume"/></a>
   &nbsp;&nbsp;
-  <a href="mailto:rotnodas47@gmail.com">
-    <img height="29" src="https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email"/>
-  </a>
+  <a href="https://www.linkedin.com/in/rotno-chandra-das"><img src="./assets/links/linkedin.svg" alt="LinkedIn"/></a>
   &nbsp;&nbsp;
-  <a href="https://rotnochandradas.vercel.app/resume">
-    <img height="29" src="https://img.shields.io/badge/Resume-58A6FF?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Resume"/>
-  </a>
+  <a href="mailto:rotnodas47@gmail.com"><img src="./assets/links/email.svg" alt="Email"/></a>
 </p>
 
 <p align="center">
-  <a href="https://scholar.google.com/citations?user=LLfejtMAAAAJ&hl=en">
-    <img height="28" src="https://img.shields.io/badge/Google%20Scholar-4285F4?style=for-the-badge&logo=googlescholar&logoColor=white" alt="Google Scholar"/>
-  </a>
+  <a href="https://scholar.google.com/citations?user=LLfejtMAAAAJ&hl=en"><img src="./assets/links/scholar.svg" alt="Google Scholar"/></a>
   &nbsp;&nbsp;
-  <a href="https://orcid.org/0009-0005-2931-0736">
-    <img height="28" src="https://img.shields.io/badge/ORCID-A6CE39?style=for-the-badge&logo=orcid&logoColor=white" alt="ORCID"/>
-  </a>
+  <a href="https://orcid.org/0009-0005-2931-0736"><img src="./assets/links/orcid.svg" alt="ORCID"/></a>
   &nbsp;&nbsp;
-  <a href="https://www.researchgate.net/profile/Rotno-Chandra-Das?ev=hdr_xprf">
-    <img height="28" src="https://img.shields.io/badge/ResearchGate-00CCBB?style=for-the-badge&logo=researchgate&logoColor=white" alt="ResearchGate"/>
-  </a>
+  <a href="https://www.researchgate.net/profile/Rotno-Chandra-Das?ev=hdr_xprf"><img src="./assets/links/researchgate.svg" alt="ResearchGate"/></a>
   &nbsp;&nbsp;
-  <a href="https://www.webofscience.com/wos/author/record/RRJ-9510-2026">
-    <img height="28" src="https://img.shields.io/badge/Web%20of%20Science-5E33BF?style=for-the-badge&logo=clarivate&logoColor=white" alt="Web of Science"/>
-  </a>
+  <a href="https://www.webofscience.com/wos/author/record/RRJ-9510-2026"><img src="./assets/links/wos.svg" alt="Web of Science"/></a>
 </p>
 
 <br/>
