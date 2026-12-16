@@ -141,10 +141,10 @@
   <a href="https://www.webofscience.com/wos/author/record/RRJ-9510-2026"><img src="./assets/links/wos.svg" alt="Web of Science"/></a>
 </p>
 
-<a href="https://rotnochandradas.vercel.app">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&size=15&duration=2800&pause=900&color=8B949E&center=true&vCenter=true&repeat=true&width=720&height=34&lines=Build+useful+systems.;Ask+better+questions.;Keep+learning." alt="Footer Typing"/>
-</a>
-
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=105&section=footer&color=0:0D1117,50:58A6FF,100:0D1117&animation=fadeIn" alt="Footer Wave"/>
+<p align="center">
+  <a href="https://rotnochandradas.vercel.app">
+    <img width="100%" src="./assets/footer-banner.svg" alt="Build useful systems. Ask better questions. Keep learning."/>
+  </a>
+</p>
 
 </div>

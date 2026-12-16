@@ -630,79 +630,96 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
     shipKeyTimes.push(depart.toFixed(4));
 
     const lockStart = i === 0 ? 0.001 : arrive;
-    const fireStart = i === 0 ? 0.02 / n : arrive + 0.02 / n;
-    const hitTime = fireStart + 0.15 / n;
-    const fire2Start = hitTime + 0.05 / n;
+    const fire1Start = i === 0 ? 0.02 / n : arrive + 0.02 / n;
+    const hit1Time = fire1Start + 0.14 / n;
+    const fire2Start = hit1Time + 0.06 / n;
     const hit2Time = fire2Start + 0.14 / n;
-    const burstEnd = Math.min(0.995, hit2Time + 0.30 / n);
+    const burstEnd = Math.min(0.995, hit2Time + 0.28 / n);
 
     const ktLock = `0;${Math.max(0.001, lockStart - 0.002).toFixed(4)};${lockStart.toFixed(4)};${depart.toFixed(4)};${Math.min(0.998, depart + 0.005).toFixed(4)};1`;
-    const ktLaser1 = `0;${Math.max(0.001, fireStart - 0.003).toFixed(4)};${fireStart.toFixed(4)};${hitTime.toFixed(4)};${Math.min(0.998, hitTime + 0.005).toFixed(4)};1`;
-    const ktLaser2 = `0;${Math.max(0.001, fire2Start - 0.003).toFixed(4)};${fire2Start.toFixed(4)};${hit2Time.toFixed(4)};${Math.min(0.998, hit2Time + 0.005).toFixed(4)};1`;
-    const ktBurst = `0;${Math.max(0.001, hitTime - 0.003).toFixed(4)};${hitTime.toFixed(4)};${burstEnd.toFixed(4)};${Math.min(0.999, burstEnd + 0.004).toFixed(4)};1`;
+    const ktMuzzle1 = `0;${Math.max(0.001, fire1Start - 0.002).toFixed(4)};${fire1Start.toFixed(4)};${Math.min(0.998, fire1Start + 0.05 / n).toFixed(4)};${Math.min(0.999, fire1Start + 0.06 / n).toFixed(4)};1`;
+    const ktMuzzle2 = `0;${Math.max(0.001, fire2Start - 0.002).toFixed(4)};${fire2Start.toFixed(4)};${Math.min(0.998, fire2Start + 0.05 / n).toFixed(4)};${Math.min(0.999, fire2Start + 0.06 / n).toFixed(4)};1`;
+    const ktShot1 = `0;${Math.max(0.001, fire1Start - 0.002).toFixed(4)};${fire1Start.toFixed(4)};${hit1Time.toFixed(4)};${Math.min(0.998, hit1Time + 0.004).toFixed(4)};1`;
+    const ktShot2 = `0;${Math.max(0.001, fire2Start - 0.002).toFixed(4)};${fire2Start.toFixed(4)};${hit2Time.toFixed(4)};${Math.min(0.998, hit2Time + 0.004).toFixed(4)};1`;
+    const ktBurst = `0;${Math.max(0.001, hit1Time - 0.002).toFixed(4)};${hit1Time.toFixed(4)};${burstEnd.toFixed(4)};${Math.min(0.999, burstEnd + 0.004).toFixed(4)};1`;
 
-    const lx1 = (t.cx - 10).toFixed(1);
-    const lx2 = (t.cx + 7.2).toFixed(1);
-    const hitY = (t.cy + 4).toFixed(1);
+    const muzzleY = 263;
+    const hitY = t.cy;
     const scoreTag = t.count >= 12 ? `+${t.count} CRIT!` : `+${t.count}`;
 
-    // 4 radial scatter sparks around impact center
+    // 8 radial ember sparks exploding outward in all directions
     const spAngles = [
-      { dx: -16, dy: -12, col: "#00E5FF" },
-      { dx: 16, dy: -12, col: "#6EE7B7" },
-      { dx: -14, dy: 12, col: "#FDE047" },
-      { dx: 14, dy: 12, col: "#EC4899" },
+      { dx: -19, dy: -13, col: "#00E5FF" },
+      { dx: 19, dy: -13, col: "#6EE7B7" },
+      { dx: -17, dy: 14, col: "#FDE047" },
+      { dx: 17, dy: 14, col: "#EC4899" },
+      { dx: 0, dy: -22, col: "#FFFFFF" },
+      { dx: 0, dy: 20, col: "#38BDF8" },
+      { dx: -23, dy: 1, col: "#A78BFA" },
+      { dx: 23, dy: 1, col: "#10DC86" },
     ];
     const sparksSvg = spAngles
       .map(
-        (s) => `<rect x="${(t.cx - 1.5).toFixed(1)}" y="${(t.cy - 1.5).toFixed(1)}" width="3" height="3" rx="0.8" fill="${s.col}">
-        <animate attributeName="x" values="${(t.cx - 1.5).toFixed(1)};${(t.cx - 1.5).toFixed(1)};${(t.cx - 1.5).toFixed(1)};${(t.cx + s.dx).toFixed(1)};${(t.cx + s.dx).toFixed(1)};${(t.cx - 1.5).toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
-        <animate attributeName="y" values="${(t.cy - 1.5).toFixed(1)};${(t.cy - 1.5).toFixed(1)};${(t.cy - 1.5).toFixed(1)};${(t.cy + s.dy).toFixed(1)};${(t.cy + s.dy).toFixed(1)};${(t.cy - 1.5).toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
-      </rect>`
+        (s) => `<circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="1.7" fill="${s.col}">
+        <animate attributeName="cx" values="${t.cx.toFixed(1)};${t.cx.toFixed(1)};${t.cx.toFixed(1)};${(t.cx + s.dx).toFixed(1)};${(t.cx + s.dx).toFixed(1)};${t.cx.toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <animate attributeName="cy" values="${t.cy.toFixed(1)};${t.cy.toFixed(1)};${t.cy.toFixed(1)};${(t.cy + s.dy).toFixed(1)};${(t.cy + s.dy).toFixed(1)};${t.cy.toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <animate attributeName="r" values="2;2;2.2;0.4;0.4;2" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+      </circle>`
       )
       .join("");
+
+    function renderPlasmaShot(ktShot, ktMuzzle) {
+      return `
+      <!-- Nose Cannon Muzzle Flash Starburst -->
+      <g opacity="0" transform="translate(${t.cx.toFixed(1)}, ${muzzleY})">
+        <animate attributeName="opacity" values="0;0;1;0;0;0" keyTimes="${ktMuzzle}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <circle cx="0" cy="0" r="10" fill="#00E5FF" fill-opacity="0.32"/>
+        <path d="M 0 -11 L 2 -2 L 11 0 L 2 2 L 0 11 L -2 2 L -11 0 L -2 -2 Z" fill="#FFFFFF"/>
+      </g>
+      <!-- Realistic Tapered Energy Plasma Lance + Ionized Wake -->
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="${ktShot}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="${t.cx.toFixed(1)} ${muzzleY};${t.cx.toFixed(1)} ${muzzleY};${t.cx.toFixed(1)} ${muzzleY};${t.cx.toFixed(1)} ${hitY.toFixed(1)};${t.cx.toFixed(1)} ${hitY.toFixed(1)};${t.cx.toFixed(1)} ${muzzleY}" keyTimes="${ktShot}" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0.15 0.85 0.35 1;0 0 1 1;0 0 1 1" dur="${totalDur}s" repeatCount="indefinite"/>
+          <!-- Outer Luminous Plasma Aura -->
+          <ellipse cx="0" cy="14" rx="5.5" ry="20" fill="url(#plasmaAura)"/>
+          <!-- Tapered Teardrop Plasma Bolt -->
+          <path d="M 0 -8 C 3.4 -3 3.2 7 1.3 20 L 0 38 L -1.3 20 C -3.2 7 -3.4 -3 0 -8 Z" fill="url(#laserGrad)"/>
+          <!-- White-Hot Plasma Core Tip -->
+          <ellipse cx="0" cy="-2" rx="1.9" ry="5.5" fill="#FFFFFF"/>
+        </g>
+      </g>`;
+    }
 
     fxSvg += `
     <!-- Target ${i + 1}: Cyber Lock-On Bracket Reticle -->
     <g opacity="0">
       <animate attributeName="opacity" values="0;0;0.95;0.95;0;0" keyTimes="${ktLock}" dur="${totalDur}s" repeatCount="indefinite"/>
       <path d="M ${(t.cx - 10).toFixed(1)} ${(t.cy - 6).toFixed(1)} V ${(t.cy - 10).toFixed(1)} H ${(t.cx - 6).toFixed(1)} M ${(t.cx + 10).toFixed(1)} ${(t.cy - 6).toFixed(1)} V ${(t.cy - 10).toFixed(1)} H ${(t.cx + 6).toFixed(1)} M ${(t.cx - 10).toFixed(1)} ${(t.cy + 6).toFixed(1)} V ${(t.cy + 10).toFixed(1)} H ${(t.cx - 6).toFixed(1)} M ${(t.cx + 10).toFixed(1)} ${(t.cy + 6).toFixed(1)} V ${(t.cy + 10).toFixed(1)} H ${(t.cx + 6).toFixed(1)}" fill="none" stroke="#EC4899" stroke-width="1.35" stroke-linecap="round"/>
-      <line x1="${t.cx.toFixed(1)}" y1="${(t.cy + 12).toFixed(1)}" x2="${t.cx.toFixed(1)}" y2="262" stroke="#00E5FF" stroke-opacity="0.18" stroke-dasharray="3 4" stroke-width="0.9"/>
+      <line x1="${t.cx.toFixed(1)}" y1="${(t.cy + 12).toFixed(1)}" x2="${t.cx.toFixed(1)}" y2="262" stroke="#00E5FF" stroke-opacity="0.16" stroke-dasharray="3 4" stroke-width="0.85"/>
     </g>
 
-    <!-- Target ${i + 1}: Twin Plasma Laser Salvo (Shot 1 & Shot 2) -->
-    <g opacity="0">
-      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="${ktLaser1}" dur="${totalDur}s" repeatCount="indefinite"/>
-      <rect x="${lx1}" y="264" width="3" height="24" rx="1.5" fill="url(#laserGrad)">
-        <animate attributeName="y" values="264;264;264;${hitY};${hitY};264" keyTimes="${ktLaser1}" dur="${totalDur}s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="${lx2}" y="264" width="3" height="24" rx="1.5" fill="url(#laserGrad)">
-        <animate attributeName="y" values="264;264;264;${hitY};${hitY};264" keyTimes="${ktLaser1}" dur="${totalDur}s" repeatCount="indefinite"/>
-      </rect>
-    </g>
-    <g opacity="0">
-      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="${ktLaser2}" dur="${totalDur}s" repeatCount="indefinite"/>
-      <rect x="${lx1}" y="264" width="3" height="24" rx="1.5" fill="url(#laserGrad)">
-        <animate attributeName="y" values="264;264;264;${hitY};${hitY};264" keyTimes="${ktLaser2}" dur="${totalDur}s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="${lx2}" y="264" width="3" height="24" rx="1.5" fill="url(#laserGrad)">
-        <animate attributeName="y" values="264;264;264;${hitY};${hitY};264" keyTimes="${ktLaser2}" dur="${totalDur}s" repeatCount="indefinite"/>
-      </rect>
-    </g>
+    <!-- Target ${i + 1}: Realistic Plasma Cannon Shots -->
+    ${renderPlasmaShot(ktShot1, ktMuzzle1)}
+    ${renderPlasmaShot(ktShot2, ktMuzzle2)}
 
-    <!-- Target ${i + 1}: Dual Neon Shockwave + Scatter Sparks + Floating Score Popup -->
+    <!-- Target ${i + 1}: White-Core Impact Flash + Dual Shockwaves + 8 Radial Sparks + Score Popup -->
     <g opacity="0">
       <animate attributeName="opacity" values="0;0;1;0;0;0" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
-      <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="4" fill="none" stroke="#6EE7B7" stroke-width="2">
-        <animate attributeName="r" values="4;4;6;26;26;4" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+      <rect x="${(t.cx - 6.5).toFixed(1)}" y="${(t.cy - 6.5).toFixed(1)}" width="13" height="13" rx="3.2" fill="#FFFFFF" fill-opacity="0.88"/>
+      <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="4" fill="#6EE7B7" fill-opacity="0.45">
+        <animate attributeName="r" values="4;4;12;2;2;4" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
       </circle>
-      <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="3" fill="none" stroke="#EC4899" stroke-width="1.4">
-        <animate attributeName="r" values="3;3;4;17;17;3" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+      <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="4" fill="none" stroke="#6EE7B7" stroke-width="2">
+        <animate attributeName="r" values="4;4;6;28;28;4" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="${t.cx.toFixed(1)}" cy="${t.cy.toFixed(1)}" r="3" fill="none" stroke="#00E5FF" stroke-width="1.4">
+        <animate attributeName="r" values="3;3;4;19;19;3" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
       </circle>
       ${sparksSvg}
-      <text x="${t.cx.toFixed(1)}" y="${(t.cy - 8).toFixed(1)}" text-anchor="middle" fill="#FDE047" font-family="${MONO}" font-size="11.5" font-weight="800" letter-spacing="0.4">
+      <text x="${t.cx.toFixed(1)}" y="${(t.cy - 9).toFixed(1)}" text-anchor="middle" fill="#FDE047" font-family="${MONO}" font-size="11.8" font-weight="800" letter-spacing="0.4">
         ${scoreTag}
-        <animate attributeName="y" values="${(t.cy - 6).toFixed(1)};${(t.cy - 6).toFixed(1)};${(t.cy - 8).toFixed(1)};${(t.cy - 30).toFixed(1)};${(t.cy - 30).toFixed(1)};${(t.cy - 6).toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
+        <animate attributeName="y" values="${(t.cy - 7).toFixed(1)};${(t.cy - 7).toFixed(1)};${(t.cy - 9).toFixed(1)};${(t.cy - 32).toFixed(1)};${(t.cy - 32).toFixed(1)};${(t.cy - 7).toFixed(1)}" keyTimes="${ktBurst}" dur="${totalDur}s" repeatCount="indefinite"/>
       </text>
     </g>`;
   }
@@ -758,9 +775,15 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
     </linearGradient>
     <linearGradient id="laserGrad" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="40%" stop-color="#00E5FF"/>
-      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.08"/>
+      <stop offset="28%" stop-color="#67E8F9"/>
+      <stop offset="68%" stop-color="#10DC86" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0"/>
     </linearGradient>
+    <radialGradient id="plasmaAura" cx="50%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="#67E8F9" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#10DC86" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="railGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#00E5FF" stop-opacity="0"/>
       <stop offset="20%" stop-color="#00E5FF" stop-opacity="0.4"/>
@@ -857,8 +880,10 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
         <rect x="10.2" y="-14" width="2.8" height="13" rx="1.2" fill="#00E5FF"/>
         <!-- Swept Starfighter Chassis -->
         <polygon points="0,-20 -20,9 -12,13 -5,7 5,7 12,13 20,9" fill="#1E293B" stroke="#60D5FF" stroke-width="1.35" stroke-linejoin="round"/>
-        <!-- Central Hull & Glowing Cockpit Core -->
+        <!-- Central Hull, Glowing Nose Plasma Emitter & Cockpit Core -->
         <polygon points="0,-22 -5.5,9 0,13 5.5,9" fill="#F1F5F9"/>
+        <circle cx="0" cy="-21.5" r="3" fill="#00E5FF" fill-opacity="0.45"/>
+        <circle cx="0" cy="-21.5" r="1.6" fill="#FFFFFF"/>
         <polygon points="0,-12 -3,1 0,5 3,1" fill="#EC4899"/>
         <!-- Wingtip Navigation Strobes -->
         <circle cx="-18.5" cy="8.5" r="1.7" fill="#EC4899"><animate attributeName="opacity" values="1;0.2;1" dur="0.9s" repeatCount="indefinite"/></circle>
@@ -889,7 +914,7 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
 
   <!-- Top HUD Right: Weapon Tag + 3 Neon Ship Lives -->
   <rect x="536" y="19" width="124" height="21" rx="10.5" fill="#00E5FF" fill-opacity="0.1" stroke="#00E5FF" stroke-opacity="0.38" stroke-width="1"/>
-  <text x="598" y="32.5" text-anchor="middle" fill="#67E8F9" font-family="${MONO}" font-size="9.2" font-weight="700" letter-spacing="0.7">TWIN PLASMA</text>
+  <text x="598" y="32.5" text-anchor="middle" fill="#67E8F9" font-family="${MONO}" font-size="9.2" font-weight="700" letter-spacing="0.7">PLASMA LANCE</text>
   <g transform="translate(678, 24)">
     <polygon points="6,0 0,10 6,8 12,10" fill="#00E5FF"/>
     <polygon points="22,0 16,10 22,8 28,10" fill="#10DC86"/>
