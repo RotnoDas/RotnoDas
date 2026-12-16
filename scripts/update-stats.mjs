@@ -525,92 +525,135 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
   const startX = Math.round((820 - gridW) / 2);
   const startY = 124;
 
-  function blockStyle(count) {
-    if (count <= 0) return { fill: "#0D1524", stroke: "#19263B", glow: false };
-    if (count <= 2) return { fill: "#818CF8", stroke: "#C7D2FE", glow: false };
-    if (count <= 5) return { fill: "#22D3EE", stroke: "#A5F3FC", glow: false };
-    if (count <= 12) return { fill: "#10DC86", stroke: "#A7F3D0", glow: true };
-    return { fill: "#6EE7B7", stroke: "#FFFFFF", glow: true };
+  // Color & HP tier by contribution intensity (Lightness / Brightness = Armor HP!)
+  // Lvl 1 (1-2): 1 HP (#818CF8)
+  // Lvl 2 (3-5): 2 HP (#22D3EE -> #818CF8)
+  // Lvl 3 (6-12): 3 HP (#10DC86 -> #22D3EE -> #818CF8)
+  // Lvl 4 (13+): 4 HP (#6EE7B7 -> #10DC86 -> #22D3EE -> #818CF8)
+  const TIER_FILLS = ["", "#818CF8", "#22D3EE", "#10DC86", "#6EE7B7"];
+  const TIER_STROKES = ["", "#C7D2FE", "#A5F3FC", "#A7F3D0", "#FFFFFF"];
+
+  function getTier(count) {
+    if (count <= 0) return 0;
+    if (count <= 2) return 1;
+    if (count <= 5) return 2;
+    if (count <= 12) return 3;
+    return 4;
   }
 
-  // Build ordered clear sequence: left-to-right columns, bottom-to-top within each column
-  // so the starfighter always clears the closest front-row block first!
-  const columns = [];
+  // Group all active blocks by intensity tier (Tier 1 -> Tier 2 -> Tier 3 -> Tier 4!)
+  // Within each tier, sweep column-by-column (alternating L->R on odd tiers, R->L on even tiers like real arcade waves!)
+  const tierGroups = { 1: [], 2: [], 3: [], 4: [] };
   for (let w = 0; w < numWeeks; w++) {
-    const colBlocks = [];
     for (let d = 6; d >= 0; d--) {
       const c = grid[w][d];
-      if (c && c.count > 0) {
-        colBlocks.push({
-          w,
-          d,
-          count: c.count,
-          x: startX + w * pitchX,
-          y: startY + d * pitchY,
-          cx: startX + w * pitchX + cellW / 2,
-          cy: startY + d * pitchY + cellH / 2,
-        });
-      }
-    }
-    if (colBlocks.length > 0) {
-      columns.push({ w, cx: colBlocks[0].cx, blocks: colBlocks });
+      if (!c || c.count <= 0) continue;
+      const tier = getTier(c.count);
+      tierGroups[tier].push({
+        w,
+        d,
+        tier,
+        hp: tier,
+        count: c.count,
+        x: startX + w * pitchX,
+        y: startY + d * pitchY,
+        cx: startX + w * pitchX + cellW / 2,
+        cy: startY + d * pitchY + cellH / 2,
+      });
     }
   }
 
-  // Fallback if somehow zero active blocks exist
-  if (columns.length === 0) {
-    columns.push({
+  // Build sequential 4-tier attack wave list
+  const orderedBlocks = [];
+  for (let tier = 1; tier <= 4; tier++) {
+    const arr = tierGroups[tier];
+    if (tier % 2 === 1) {
+      // Left -> Right, bottom -> top
+      arr.sort((a, b) => (a.w !== b.w ? a.w - b.w : b.d - a.d));
+    } else {
+      // Right -> Left, bottom -> top (smooth zig-zag sweeping!)
+      arr.sort((a, b) => (a.w !== b.w ? b.w - a.w : b.d - a.d));
+    }
+    orderedBlocks.push(...arr);
+  }
+
+  if (orderedBlocks.length === 0) {
+    orderedBlocks.push({
       w: 26,
+      d: 3,
+      tier: 1,
+      hp: 1,
+      count: 1,
+      x: 405,
+      y: startY + 3 * pitchY,
       cx: 410,
-      blocks: [{ w: 26, d: 3, count: 1, x: 405, y: startY + 3 * pitchY, cx: 410, cy: startY + 3 * pitchY + cellH / 2 }],
+      cy: startY + 3 * pitchY + cellH / 2,
     });
   }
 
-  // Compute exact normalized timeline across the 26s full-clear wave loop
-  const totalDur = 26;
-  const combatFrac = 0.885; // 0..0.885 clearing all blocks; 0.885..0.975 WAVE CLEARED; 0.975..1.0 respawn
+  // Build exact combat timeline across all 4 intensity tiers (32s total wave cycle)
+  const totalDur = 32;
+  const combatFrac = 0.895;
   const timelineEvents = [];
-  let cursor = 0.4; // brief initial beat at first column before firing
+  const tierTimeBounds = { 1: null, 2: null, 3: null, 4: null };
+  let cursor = 0.45;
+  let prevX = orderedBlocks[0].cx;
 
-  for (let ci = 0; ci < columns.length; ci++) {
-    const col = columns[ci];
-    if (ci > 0) {
-      const gap = col.w - columns[ci - 1].w;
-      const moveUnits = 0.55 + Math.min(2.0, gap * 0.22);
-      timelineEvents.push({ type: "move", fromX: columns[ci - 1].cx, toX: col.cx, startU: cursor, endU: cursor + moveUnits });
-      cursor += moveUnits;
+  for (let i = 0; i < orderedBlocks.length; i++) {
+    const blk = orderedBlocks[i];
+    if (!tierTimeBounds[blk.tier]) {
+      tierTimeBounds[blk.tier] = { startU: cursor, endU: cursor };
     }
-    for (const blk of col.blocks) {
-      const shotUnits = 1.0;
-      timelineEvents.push({ type: "shot", blk, startU: cursor, endU: cursor + shotUnits });
+    const dist = Math.abs(blk.cx - prevX);
+    if (dist > 1) {
+      const moveUnits = 0.35 + Math.min(2.4, (dist / 730) * 3.8);
+      timelineEvents.push({ type: "move", fromX: prevX, toX: blk.cx, startU: cursor, endU: cursor + moveUnits });
+      cursor += moveUnits;
+      prevX = blk.cx;
+    }
+
+    // Fire `blk.hp` rapid plasma hits into this block (stepping down its color tier on every hit!)
+    for (let hitNum = 1; hitNum <= blk.hp; hitNum++) {
+      const shotUnits = blk.hp === 1 ? 0.95 : 0.78;
+      timelineEvents.push({
+        type: "shot",
+        blk,
+        hitNum,
+        isKill: hitNum === blk.hp,
+        remainingHpAfter: blk.hp - hitNum,
+        startU: cursor,
+        endU: cursor + shotUnits,
+      });
       cursor += shotUnits;
     }
+    tierTimeBounds[blk.tier].endU = cursor;
   }
+
   const totalUnits = Math.max(1, cursor);
   const uToT = (u) => (u / totalUnits) * combatFrac;
 
-  // Track exact hit time for every active block + build single-DOM-node SMIL tracks for Ship, Plasma Bolt, Muzzle Flash, Shockwave
-  const hitTimeMap = new Map();
+  // Record every hit timestamp per block for multi-hit color degradation & final destruction
+  const blockHitsMap = new Map();
   const shipKT = ["0"];
-  const shipVals = [`${columns[0].cx.toFixed(1)} 288`];
+  const shipVals = [`${orderedBlocks[0].cx.toFixed(1)} 288`];
 
   const boltKT = ["0"];
   const boltOp = ["0"];
-  const boltPos = [`${columns[0].cx.toFixed(1)} 264`];
+  const boltPos = [`${orderedBlocks[0].cx.toFixed(1)} 264`];
 
   const muzKT = ["0"];
   const muzOp = ["0"];
-  const muzPos = [`${columns[0].cx.toFixed(1)} 263`];
+  const muzPos = [`${orderedBlocks[0].cx.toFixed(1)} 263`];
 
   const ringKT = ["0"];
   const ringOp = ["0"];
   const ringR = ["3"];
-  const ringCX = [columns[0].cx.toFixed(1)];
-  const ringCY = [columns[0].blocks[0].cy.toFixed(1)];
+  const ringCX = [orderedBlocks[0].cx.toFixed(1)];
+  const ringCY = [orderedBlocks[0].cy.toFixed(1)];
 
   const topScorePopups = [];
   const muzzleY = 263;
-  const eps = 0.0005;
+  const eps = 0.00035;
 
   let lastShipT = 0;
   let lastBoltT = 0;
@@ -618,7 +661,7 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
   let lastRingT = 0;
 
   function pushTrack(ktArr, lastRef, t, cb) {
-    const clamped = Math.min(0.999, Math.max(lastRef + 0.0001, t));
+    const clamped = Math.min(0.9985, Math.max(lastRef + 0.00008, t));
     ktArr.push(clamped.toFixed(5));
     cb();
     return clamped;
@@ -631,19 +674,22 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
       lastShipT = pushTrack(shipKT, lastShipT, t0, () => shipVals.push(`${ev.fromX.toFixed(1)} 288`));
       lastShipT = pushTrack(shipKT, lastShipT, t1, () => shipVals.push(`${ev.toX.toFixed(1)} 288`));
     } else if (ev.type === "shot") {
-      const { blk } = ev;
+      const { blk, hitNum, isKill, remainingHpAfter } = ev;
+      const durU = ev.endU - ev.startU;
       const tFire = uToT(ev.startU);
-      const tHit = uToT(ev.startU + 0.56);
-      const tBurstEnd = uToT(ev.startU + 0.96);
-      hitTimeMap.set(`${blk.w}-${blk.d}`, { tFire, tHit });
+      const tHit = uToT(ev.startU + durU * 0.56);
+      const tBurstEnd = uToT(ev.startU + durU * 0.96);
 
-      // Ensure ship holds steady at blk.cx during shot
-      if (tFire > lastShipT + 0.0002) {
+      const key = `${blk.w}-${blk.d}`;
+      if (!blockHitsMap.has(key)) blockHitsMap.set(key, []);
+      blockHitsMap.get(key).push({ hitNum, isKill, remainingHpAfter, tFire, tHit });
+
+      if (tFire > lastShipT + 0.00015) {
         lastShipT = pushTrack(shipKT, lastShipT, tFire, () => shipVals.push(`${blk.cx.toFixed(1)} 288`));
       }
 
-      // Muzzle starburst flash at nose cannon
-      const tMuzEnd = uToT(ev.startU + 0.24);
+      // Nose-cannon starburst muzzle flash
+      const tMuzEnd = uToT(ev.startU + durU * 0.25);
       lastMuzT = pushTrack(muzKT, lastMuzT, tFire - eps, () => {
         muzOp.push("0");
         muzPos.push(`${blk.cx.toFixed(1)} ${muzzleY}`);
@@ -657,7 +703,7 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
         muzPos.push(`${blk.cx.toFixed(1)} ${muzzleY}`);
       });
 
-      // Realistic tapered plasma lance flying straight from muzzle to blk.cy
+      // Realistic tapered plasma lance flying straight from muzzle to target block
       lastBoltT = pushTrack(boltKT, lastBoltT, tFire - eps, () => {
         boltOp.push("0");
         boltPos.push(`${blk.cx.toFixed(1)} ${muzzleY}`);
@@ -675,7 +721,8 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
         boltPos.push(`${blk.cx.toFixed(1)} ${blk.cy.toFixed(1)}`);
       });
 
-      // Expanding neon impact shockwave right where the block is destroyed
+      // Expanding impact ring (larger ring on kill vs armor-crack hit)
+      const maxR = isKill ? (blk.tier >= 3 ? "24" : "18") : "12";
       lastRingT = pushTrack(ringKT, lastRingT, tHit - eps, () => {
         ringOp.push("0");
         ringR.push("3");
@@ -690,32 +737,52 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
       });
       lastRingT = pushTrack(ringKT, lastRingT, tBurstEnd, () => {
         ringOp.push("0");
-        ringR.push("21");
+        ringR.push(maxR);
         ringCX.push(blk.cx.toFixed(1));
         ringCY.push(blk.cy.toFixed(1));
       });
 
-      if (blk.count >= 8) {
+      if (isKill && blk.count >= 8) {
         topScorePopups.push({ blk, tHit });
       }
     }
   }
 
-  // Return starfighter smoothly to center for victory banner, then back to Column 0 for Wave 2
-  const lastColX = columns[columns.length - 1].cx;
-  lastShipT = pushTrack(shipKT, lastShipT, combatFrac, () => shipVals.push(`${lastColX.toFixed(1)} 288`));
-  lastShipT = pushTrack(shipKT, lastShipT, 0.92, () => shipVals.push("410 288"));
-  lastShipT = pushTrack(shipKT, lastShipT, 0.965, () => shipVals.push("410 288"));
+  // Return starfighter smoothly to center for victory banner, then back to first target for next loop
+  lastShipT = pushTrack(shipKT, lastShipT, combatFrac, () => shipVals.push(`${prevX.toFixed(1)} 288`));
+  lastShipT = pushTrack(shipKT, lastShipT, 0.925, () => shipVals.push("410 288"));
+  lastShipT = pushTrack(shipKT, lastShipT, 0.968, () => shipVals.push("410 288"));
   shipKT.push("1");
-  shipVals.push(`${columns[0].cx.toFixed(1)} 288`);
+  shipVals.push(`${orderedBlocks[0].cx.toFixed(1)} 288`);
 
-  boltKT.push("1"); boltOp.push("0"); boltPos.push(`${columns[0].cx.toFixed(1)} ${muzzleY}`);
-  muzKT.push("1"); muzOp.push("0"); muzPos.push(`${columns[0].cx.toFixed(1)} ${muzzleY}`);
-  ringKT.push("1"); ringOp.push("0"); ringR.push("3"); ringCX.push(columns[0].cx.toFixed(1)); ringCY.push(columns[0].blocks[0].cy.toFixed(1));
+  boltKT.push("1"); boltOp.push("0"); boltPos.push(`${orderedBlocks[0].cx.toFixed(1)} ${muzzleY}`);
+  muzKT.push("1"); muzOp.push("0"); muzPos.push(`${orderedBlocks[0].cx.toFixed(1)} ${muzzleY}`);
+  ringKT.push("1"); ringOp.push("0"); ringR.push("3"); ringCX.push(orderedBlocks[0].cx.toFixed(1)); ringCY.push(orderedBlocks[0].cy.toFixed(1));
+
+  // Build live HUD Target Tier indicator (shows LVL 1 VIOLET -> LVL 2 CYAN -> LVL 3 EMERALD -> LVL 4 BOSS!)
+  const tierLabels = [
+    { tier: 1, text: "TARGET: LVL 1", color: "#A5B4FC" },
+    { tier: 2, text: "TARGET: LVL 2", color: "#67E8F9" },
+    { tier: 3, text: "TARGET: LVL 3", color: "#6EE7B7" },
+    { tier: 4, text: "TARGET: BOSS", color: "#FDE047" },
+  ];
+  let tierHudSvg = "";
+  for (const tl of tierLabels) {
+    const b = tierTimeBounds[tl.tier];
+    if (!b) continue;
+    const tS = Math.max(0, uToT(b.startU));
+    const tE = Math.min(0.895, uToT(b.endU));
+    const kt =
+      tS <= 0.001
+        ? `0;${tE.toFixed(5)};${Math.min(0.99, tE + 0.002).toFixed(5)};1`
+        : `0;${Math.max(0.0005, tS - 0.001).toFixed(5)};${tS.toFixed(5)};${tE.toFixed(5)};${Math.min(0.99, tE + 0.002).toFixed(5)};1`;
+    const vals = tS <= 0.001 ? "1;1;0;0" : "0;0;1;1;0;0";
+    tierHudSvg += `<text x="598" y="32.5" text-anchor="middle" fill="${tl.color}" font-family="${MONO}" font-size="9.2" font-weight="800" letter-spacing="0.7" opacity="${tS <= 0.001 ? "1" : "0"}">${tl.text}<animate attributeName="opacity" values="${vals}" keyTimes="${kt}" dur="${totalDur}s" repeatCount="indefinite"/></text>`;
+  }
 
   // Scrolling 2-layer warp starfield
   let starsSvg = "";
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < 40; i++) {
     const sx = 24 + ((i * 211 + 37) % 772);
     const sy0 = 64 + ((i * 79) % 245);
     const r = (i % 5 === 0 ? 1.4 : i % 3 === 0 ? 0.95 : 0.6).toFixed(2);
@@ -738,54 +805,90 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
     trenchSvg += `<line x1="${topX}" y1="244" x2="${botX}" y2="334" stroke="#EC4899" stroke-opacity="0.11" stroke-width="0.8"/>`;
   }
 
-  // Render static dark empty base grid + destroyable active contribution blocks!
+  // Render static empty base grid + multi-hit color-degrading active contribution blocks!
   let baseGridSvg = "";
   let activeBlocksSvg = "";
   for (let w = 0; w < numWeeks; w++) {
     for (let d = 0; d < 7; d++) {
       const x = startX + w * pitchX;
       const y = startY + d * pitchY;
-      // Permanent dark empty slot revealed once the active block above it is destroyed
       baseGridSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cellW}" height="${cellH}" rx="2.6" fill="#0C1422" stroke="#182438" stroke-opacity="0.52" stroke-width="0.65"/>`;
 
       const cell = grid[w][d];
       const count = cell ? cell.count : 0;
       if (count > 0) {
-        const st = blockStyle(count);
-        const timing = hitTimeMap.get(`${w}-${d}`);
-        const tHit = timing ? timing.tHit : combatFrac;
-        const tPre = Math.max(0.0005, tHit - 0.0012);
-        const tFlash = Math.min(0.96, tHit + 0.0022);
-        const tGone = Math.min(0.965, tHit + 0.004);
-        const ktBlock = `0;${tPre.toFixed(5)};${tGone.toFixed(5)};0.975;1`;
-        const ktFlash = `0;${tPre.toFixed(5)};${tHit.toFixed(5)};${tFlash.toFixed(5)};1`;
+        const tier = getTier(count);
+        const hits = blockHitsMap.get(`${w}-${d}`) || [];
+        const killHit = hits[hits.length - 1];
+        const tKill = killHit ? killHit.tHit : combatFrac;
+        const tKillPre = Math.max(0.0005, tKill - 0.0009);
+        const tKillGone = Math.min(0.968, tKill + 0.0022);
+        const ktOpacity = `0;${tKillPre.toFixed(5)};${tKillGone.toFixed(5)};0.976;1`;
+
+        // Build discrete step-down fill colors on every armor hit!
+        // e.g. Tier 4: Mint -> Emerald (hit 1) -> Cyan (hit 2) -> Violet (hit 3) -> Destroyed (hit 4)
+        let fillAnimSvg = "";
+        if (hits.length > 1) {
+          const fKT = ["0"];
+          const fVals = [TIER_FILLS[tier]];
+          for (let hIdx = 0; hIdx < hits.length - 1; hIdx++) {
+            const hEv = hits[hIdx];
+            const nextColor = TIER_FILLS[Math.max(1, hEv.remainingHpAfter)];
+            fKT.push(hEv.tHit.toFixed(5));
+            fVals.push(nextColor);
+          }
+          fKT.push("0.975");
+          fVals.push(TIER_FILLS[tier]);
+          fillAnimSvg = `<animate attributeName="fill" calcMode="discrete" values="${fVals.join(";")}" keyTimes="${fKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>`;
+        }
+
+        // Build white hit-flash keyframes across ALL hits on this block!
+        const flKT = ["0"];
+        const flVals = ["0"];
+        let lastFlT = 0;
+        for (const hEv of hits) {
+          const p0 = Math.max(lastFlT + 0.0001, hEv.tHit - 0.0007);
+          const p1 = Math.max(p0 + 0.0001, hEv.tHit);
+          const p2 = Math.min(0.97, p1 + 0.0022);
+          flKT.push(p0.toFixed(5), p1.toFixed(5), p2.toFixed(5));
+          flVals.push("0", "0.92", "0");
+          lastFlT = p2;
+        }
+        flKT.push("1");
+        flVals.push("0");
 
         activeBlocksSvg += `<g>`;
-        activeBlocksSvg += `<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="${ktBlock}" dur="${totalDur}s" repeatCount="indefinite"/>`;
-        if (st.glow) {
-          activeBlocksSvg += `<rect x="${(x - 1.3).toFixed(1)}" y="${(y - 1.3).toFixed(1)}" width="${(cellW + 2.6).toFixed(1)}" height="${(cellH + 2.6).toFixed(1)}" rx="3.6" fill="${st.fill}" fill-opacity="0.24"/>`;
+        activeBlocksSvg += `<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="${ktOpacity}" dur="${totalDur}s" repeatCount="indefinite"/>`;
+        if (tier >= 3) {
+          // Outer armor glow disappears after first armor crack!
+          const firstCrack = hits[0]?.tHit || tKill;
+          const gKT = `0;${Math.max(0.0005, firstCrack - 0.0008).toFixed(5)};${Math.min(0.968, firstCrack + 0.001).toFixed(5)};0.975;1`;
+          activeBlocksSvg += `<rect x="${(x - 1.4).toFixed(1)}" y="${(y - 1.4).toFixed(1)}" width="${(cellW + 2.8).toFixed(1)}" height="${(cellH + 2.8).toFixed(1)}" rx="3.7" fill="${TIER_FILLS[tier]}" fill-opacity="0.26"><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="${gKT}" dur="${totalDur}s" repeatCount="indefinite"/></rect>`;
         }
-        activeBlocksSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cellW}" height="${cellH}" rx="2.6" fill="${st.fill}" stroke="${st.stroke}" stroke-opacity="0.68" stroke-width="0.75"/>`;
-        if (count >= 10) {
-          activeBlocksSvg += `<rect x="${(x + 2.8).toFixed(1)}" y="${(y + 2.8).toFixed(1)}" width="5" height="5" rx="1.2" fill="#FFFFFF" fill-opacity="0.75"/>`;
+        activeBlocksSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cellW}" height="${cellH}" rx="2.6" fill="${TIER_FILLS[tier]}" stroke="${TIER_STROKES[tier]}" stroke-opacity="0.7" stroke-width="0.75">${fillAnimSvg}</rect>`;
+        if (tier === 4) {
+          // Inner white core gem cracks away after first hit
+          const firstCrack = hits[0]?.tHit || tKill;
+          const cKT = `0;${Math.max(0.0005, firstCrack - 0.0008).toFixed(5)};${Math.min(0.968, firstCrack + 0.001).toFixed(5)};0.975;1`;
+          activeBlocksSvg += `<rect x="${(x + 2.8).toFixed(1)}" y="${(y + 2.8).toFixed(1)}" width="5" height="5" rx="1.2" fill="#FFFFFF" fill-opacity="0.82"><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="${cKT}" dur="${totalDur}s" repeatCount="indefinite"/></rect>`;
         }
         activeBlocksSvg += `</g>`;
 
-        // Instant white-hot hit flash right when plasma bolt destroys this block
-        activeBlocksSvg += `<rect x="${(x - 1.5).toFixed(1)}" y="${(y - 1.5).toFixed(1)}" width="${(cellW + 3).toFixed(1)}" height="${(cellH + 3).toFixed(1)}" rx="3.5" fill="#FFFFFF" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0;0" keyTimes="${ktFlash}" dur="${totalDur}s" repeatCount="indefinite"/></rect>`;
+        // Crisp white armor-hit flash on every single impact (1..4 hits!)
+        activeBlocksSvg += `<rect x="${(x - 1.5).toFixed(1)}" y="${(y - 1.5).toFixed(1)}" width="${(cellW + 3).toFixed(1)}" height="${(cellH + 3).toFixed(1)}" rx="3.5" fill="#FFFFFF" opacity="0"><animate attributeName="opacity" values="${flVals.join(";")}" keyTimes="${flKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/></rect>`;
       }
     }
   }
 
-  // Floating golden score popups on big sprint blocks (top 12 highest kills)
+  // Floating golden score popups on big Level 3/4 boss kills
   const popupsSvg = topScorePopups
     .sort((a, b) => b.blk.count - a.blk.count)
     .slice(0, 12)
     .map(({ blk, tHit }) => {
-      const t0 = Math.max(0.001, tHit - 0.001);
-      const tEnd = Math.min(0.96, tHit + 0.042);
+      const t0 = Math.max(0.001, tHit - 0.0008);
+      const tEnd = Math.min(0.96, tHit + 0.036);
       const kt = `0;${t0.toFixed(5)};${tHit.toFixed(5)};${tEnd.toFixed(5)};1`;
-      const tag = blk.count >= 14 ? `+${blk.count} CRIT!` : `+${blk.count}`;
+      const tag = blk.tier === 4 ? `+${blk.count} CRIT!` : `+${blk.count}`;
       return `<text x="${blk.cx.toFixed(1)}" y="${(blk.cy - 6).toFixed(1)}" text-anchor="middle" fill="#FDE047" font-family="${MONO}" font-size="11" font-weight="800" opacity="0">
         ${tag}
         <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="${kt}" dur="${totalDur}s" repeatCount="indefinite"/>
@@ -802,7 +905,7 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
     shieldBarSvg += `<rect x="${206 + s * 8}" y="25" width="5.5" height="9" rx="1.5" fill="${col}"/>`;
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="392" viewBox="0 0 820 392" role="img" aria-label="Galaga Cyber-Arcade Contribution Battle — Clearing all ${activeDays} active days (${totalContributions} contributions)">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="392" viewBox="0 0 820 392" role="img" aria-label="Galaga Cyber-Arcade — 4-Tier Intensity Multi-Hit Contribution Battle (${activeDays} active days, ${totalContributions} contributions)">
   <defs>
     <linearGradient id="cabBg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#060A14"/>
@@ -885,13 +988,13 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
       ${trenchSvg}
       <rect x="8" y="60" width="804" height="276" fill="url(#crtLines)"/>
 
-      <!-- Boss Mothership Squadron (HP drains to 0% as all ${activeDays} blocks are cleared!) -->
+      <!-- Boss Mothership Squadron (HP drains across all 4 intensity tiers!) -->
       <g>
         <animateTransform attributeName="transform" type="translate" values="170 86;650 86;170 86" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="14s" repeatCount="indefinite"/>
-        <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.882;0.895;0.972;1" dur="${totalDur}s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.892;0.904;0.974;1" dur="${totalDur}s" repeatCount="indefinite"/>
         <rect x="-26" y="-18" width="52" height="4.5" rx="2.2" fill="#1E293B" stroke="#334155" stroke-width="0.6"/>
         <rect x="-25.5" y="-17.5" width="51" height="3.5" rx="1.7" fill="url(#bossHpGrad)">
-          <animate attributeName="width" values="51;0;0;51" keyTimes="0;0.885;0.975;1" dur="${totalDur}s" repeatCount="indefinite"/>
+          <animate attributeName="width" values="51;0;0;51" keyTimes="0;0.895;0.976;1" dur="${totalDur}s" repeatCount="indefinite"/>
         </rect>
         <ellipse cx="0" cy="4" rx="34" ry="8" fill="#EC4899" fill-opacity="0.18"/>
         <path d="M -18 2 Q 0 -13 18 2 Z" fill="#A78BFA" fill-opacity="0.72" stroke="#F3E8FF" stroke-width="1"/>
@@ -912,7 +1015,7 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
       <!-- Static Empty Dark Grid Slots -->
       ${baseGridSvg}
 
-      <!-- Destroyable Active Real Contribution Blocks (all ${activeDays} blocks get shot & removed!) -->
+      <!-- Intensity-Armored Real Contribution Blocks (Lvl 1->4 take 1..4 hits & visibly step down colors!) -->
       ${activeBlocksSvg}
 
       <!-- Single Reusable Nose-Cannon Starburst Muzzle Flash -->
@@ -935,22 +1038,22 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
       <!-- Single Reusable Neon Shockwave Impact Ring -->
       <g opacity="0">
         <animate attributeName="opacity" values="${ringOp.join(";")}" keyTimes="${ringKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
-        <circle cx="${columns[0].cx.toFixed(1)}" cy="${columns[0].blocks[0].cy.toFixed(1)}" r="4" fill="none" stroke="#6EE7B7" stroke-width="2">
+        <circle cx="${orderedBlocks[0].cx.toFixed(1)}" cy="${orderedBlocks[0].cy.toFixed(1)}" r="4" fill="none" stroke="#6EE7B7" stroke-width="2">
           <animate attributeName="cx" values="${ringCX.join(";")}" keyTimes="${ringKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
           <animate attributeName="cy" values="${ringCY.join(";")}" keyTimes="${ringKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
           <animate attributeName="r" values="${ringR.join(";")}" keyTimes="${ringKT.join(";")}" dur="${totalDur}s" repeatCount="indefinite"/>
         </circle>
       </g>
 
-      <!-- Floating Golden Score Popups on Peak Kills -->
+      <!-- Floating Golden Score Popups on Peak Boss Kills -->
       ${popupsSvg}
 
-      <!-- Wave Victory Banner (appears once all ${activeDays} blocks are cleared!) -->
+      <!-- Wave Victory Banner -->
       <g opacity="0">
-        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.888;0.902;0.964;0.976;1" dur="${totalDur}s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.898;0.910;0.966;0.976;1" dur="${totalDur}s" repeatCount="indefinite"/>
         <rect x="215" y="142" width="390" height="62" rx="14" fill="#07191A" fill-opacity="0.93" stroke="#10DC86" stroke-width="1.4"/>
         <text x="410" y="169" text-anchor="middle" fill="#6EE7B7" font-family="${MONO}" font-size="14.5" font-weight="800" letter-spacing="1.6">★  SECTOR CLEARED  ★</text>
-        <text x="410" y="191" text-anchor="middle" fill="#E2E8F0" font-family="${MONO}" font-size="10.5" font-weight="600" letter-spacing="1">${activeDays}/${activeDays} TARGETS DESTROYED · ${totalContributions} PTS</text>
+        <text x="410" y="191" text-anchor="middle" fill="#E2E8F0" font-family="${MONO}" font-size="10.5" font-weight="600" letter-spacing="1">ALL 4 TIERS CLEARED · ${totalContributions} PTS</text>
       </g>
 
       <!-- Bottom Neon Plasma Flight Rail -->
@@ -1002,30 +1105,30 @@ function makeCyberArcadeGame({ days, totalContributions, activeDays, longestStre
   <text x="410" y="24" text-anchor="middle" fill="#7D8590" font-family="${MONO}" font-size="9.2" font-weight="700" letter-spacing="1.4">HIGH SCORE · COMBO x${longestStreak}</text>
   <text x="410" y="45" text-anchor="middle" fill="#FDE047" font-family="${MONO}" font-size="17" font-weight="800" letter-spacing="2.4">${score}</text>
 
-  <!-- Top HUD Right: Weapon Tag + 3 Neon Ship Lives -->
+  <!-- Top HUD Right: Live Active Target Tier Pill + 3 Neon Ship Lives -->
   <rect x="536" y="19" width="124" height="21" rx="10.5" fill="#00E5FF" fill-opacity="0.1" stroke="#00E5FF" stroke-opacity="0.38" stroke-width="1"/>
-  <text x="598" y="32.5" text-anchor="middle" fill="#67E8F9" font-family="${MONO}" font-size="9.2" font-weight="700" letter-spacing="0.7">PLASMA LANCE</text>
+  ${tierHudSvg}
   <g transform="translate(678, 24)">
     <polygon points="6,0 0,10 6,8 12,10" fill="#00E5FF"/>
     <polygon points="22,0 16,10 22,8 28,10" fill="#10DC86"/>
     <polygon points="38,0 32,10 38,8 44,10" fill="#EC4899"/>
   </g>
-  <text x="790" y="33.5" text-anchor="end" fill="#9FB0C3" font-family="${MONO}" font-size="10.2" font-weight="700">WAVE 52</text>
+  <text x="790" y="33.5" text-anchor="end" fill="#9FB0C3" font-family="${MONO}" font-size="10.2" font-weight="700">4 TIERS</text>
 
   <!-- Bottom Control Deck Content -->
-  <text x="30" y="365" fill="#6E829B" font-family="${MONO}" font-size="9.8" font-weight="700" letter-spacing="0.8">ENERGY</text>
+  <text x="30" y="365" fill="#6E829B" font-family="${MONO}" font-size="9.8" font-weight="700" letter-spacing="0.8">HP TIER</text>
   <rect x="86" y="356" width="11" height="11" rx="2.6" fill="#0D1524" stroke="#263449" stroke-width="0.8"/>
   <rect x="102" y="356" width="11" height="11" rx="2.6" fill="#818CF8"/>
   <rect x="118" y="356" width="11" height="11" rx="2.6" fill="#22D3EE"/>
   <rect x="134" y="356" width="11" height="11" rx="2.6" fill="#10DC86"/>
   <rect x="150" y="356" width="11" height="11" rx="2.6" fill="#6EE7B7"/>
-  <text x="169" y="365" fill="#6EE7B7" font-family="${MONO}" font-size="9.5" font-weight="700">MAX</text>
+  <text x="169" y="365" fill="#6EE7B7" font-family="${MONO}" font-size="9.5" font-weight="700">4 HP</text>
 
-  <!-- Center Real-Time Wave Clear Progress Bar (fills 0% -> 100% as all ${activeDays} blocks are cleared!) -->
+  <!-- Center Real-Time Wave Clear Progress Bar -->
   <text x="294" y="365" text-anchor="end" fill="#6E829B" font-family="${MONO}" font-size="9.5" font-weight="700">CLEAR</text>
   <rect x="304" y="359" width="212" height="5" rx="2.5" fill="#152033"/>
   <rect x="304" y="359" width="0" height="5" rx="2.5" fill="url(#neonDivider)">
-    <animate attributeName="width" values="0;212;212;0" keyTimes="0;0.885;0.975;1" dur="${totalDur}s" repeatCount="indefinite"/>
+    <animate attributeName="width" values="0;212;212;0" keyTimes="0;0.895;0.976;1" dur="${totalDur}s" repeatCount="indefinite"/>
   </rect>
   <text x="526" y="365" fill="#6EE7B7" font-family="${MONO}" font-size="9.5" font-weight="700">100%</text>
 
