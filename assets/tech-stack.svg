@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="542" viewBox="0 0 820 542" role="img" aria-label="Rotno Chandra Das — Technical Stack Bento">
+  <defs>
+    <linearGradient id="bentoBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#151C26"/>
+      <stop offset="100%" stop-color="#0E131B"/>
+    </linearGradient>
+    <radialGradient id="glowEmerald" cx="12%" cy="0%" r="55%">
+      <stop offset="0%" stop-color="#10DC86" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="18%" cy="0%" r="65%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowViolet" cx="18%" cy="0%" r="65%">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowBlue" cx="12%" cy="0%" r="55%">
+      <stop offset="0%" stop-color="#58A6FF" stop-opacity="0.13"/>
+      <stop offset="100%" stop-color="#58A6FF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clipRow1"><rect x="0" y="0" width="804" height="182" rx="18"/></clipPath>
+    <clipPath id="clipRow2"><rect x="0" y="0" width="395" height="218" rx="18"/></clipPath>
+    <clipPath id="clipRow3"><rect x="0" y="0" width="804" height="98" rx="18"/></clipPath>
+  </defs>
+
+  <!-- ROW 1: FULL-STACK WEB & MOBILE -->
+  <g transform="translate(8, 8)">
+    <g clip-path="url(#clipRow1)">
+      <rect width="804" height="182" fill="url(#bentoBg)"/>
+      <rect width="804" height="182" fill="url(#glowEmerald)"/>
+    </g>
+    <rect x="0.5" y="0.5" width="803" height="181" rx="17.5" fill="none" stroke="#283445" stroke-width="1.15"/>
+    <circle cx="28" cy="29" r="5" fill="#10DC86"/>
+    <text x="41" y="34" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0.15">Full-Stack Web &amp; Mobile Engineering</text>
+    <rect x="662" y="18" width="122" height="22" rx="11" fill="#10DC86" fill-opacity="0.12" stroke="#10DC86" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="723" y="32.5" text-anchor="middle" fill="#10DC86" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">WEB · MOBILE · API</text>
+    
+    <g transform="translate(20, 56)">
+      <rect x="0.5" y="0.5" width="181" height="49" rx="12" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="10" y="9" width="32" height="32" rx="9" fill="#E6EDF3" fill-opacity="0.13" stroke="#E6EDF3" stroke-opacity="0.32" stroke-width="1"/>
+      <g transform="translate(18, 17)"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#E6EDF3" stroke-width="1.4"/><path d="M5.4 11.2V4.8l5.5 6.8V4.8" fill="none" stroke="#E6EDF3" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <text x="50" y="23.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Next.js 16</text>
+      <text x="50" y="39" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">App Router · SSR</text>
+    </g>
+    <g transform="translate(214, 56)">
+      <rect x="0.5" y="0.5" width="181" height="49" rx="12" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="10" y="9" width="32" height="32" rx="9" fill="#61DAFB" fill-opacity="0.13" stroke="#61DAFB" stroke-opacity="0.32" stroke-width="1"/>
+      <g transform="translate(18, 17)"><circle cx="8" cy="8" r="1.6" fill="#61DAFB"/><ellipse cx="8" cy="8" rx="7" ry="2.7" fill="none" stroke="#61DAFB" stroke-width="1.2"/><ellipse cx="8" cy="8" rx="7" ry="2.7" transform="rotate(60 8 8)" fill="none" stroke="#61DAFB" stroke-width="1.2"/><ellipse cx="8" cy="8" rx="7" ry="2.7" transform="rotate(120 8 8)" fill="none" stroke="#61DAFB" stroke-width="1.2"/></g>
+      <text x="50" y="23.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">React 19</text>
+      <text x="50" y="39" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">UI Architecture</text>
+    </g>
+    <g transform="translate(408, 56)">
+      <rect x="0.5" y="0.5" width="181" height="49" rx="12" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="10" y="9" width="32" height="32" rx="9" fill="#38BDF8" fill-opacity="0.13" stroke="#38BDF8" stroke-opacity="0.32" stroke-width="1"/>
+      <g transform="translate(18, 17)"><path d="M9.5 1.5 3 8l2 2 8.5-8.5H9.5zM9.5 8 6 11.5l3.5 3.5h4L10 11.5 13.5 8h-4z" fill="#38BDF8"/></g>
+      <text x="50" y="23.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Flutter</text>
+      <text x="50" y="39" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Cross-Platform</text>
+    </g>
+    <g transform="translate(602, 56)">
+      <rect x="0.5" y="0.5" width="181" height="49" rx="12" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="10" y="9" width="32" height="32" rx="9" fill="#22D3EE" fill-opacity="0.13" stroke="#22D3EE" stroke-opacity="0.32" stroke-width="1"/>
+      <g transform="translate(18, 17)"><rect x="4" y="1.5" width="8" height="13" rx="2" fill="none" stroke="#22D3EE" stroke-width="1.4"/><circle cx="8" cy="12" r="0.9" fill="#22D3EE"/><line x1="6.3" y1="3.8" x2="9.7" y2="3.8" stroke="#22D3EE" stroke-width="1.1" stroke-linecap="round"/></g>
+      <text x="50" y="23.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">React Native</text>
+      <text x="50" y="39" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Android &amp; iOS</text>
+    </g>
+    <g transform="translate(20, 116)">
+      <rect x="0.5" y="0.5" width="181" height="49" rx="12" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="10" y="9" width="32" height="32" rx="9" fill="#39D353" fill-opacity="0.13" stroke="#39D353" stroke-opacity="0.32" stroke-width="1"/>
+      <g transform="translate(18, 17)"><polygon points="8,1.3 14,4.7 14,11.3 8,14.7 2,11.3 2,4.7" fill="none" stroke="#39D353" stroke-width="1.45" stroke-linejoin="round"/><text x="8" y="10.6" text-anchor="middle" fill="#39D353" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="6.8" font-weight="800">JS</text></g>
+      <text x="50" y="23.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Node.js</text>
+      <text x="50" y="39" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Server Runtime</text>
+    </g>
+    <g transform="translate(214, 116)">
+      <rect x="0.5" y="0.5" width="181" height="49" rx="12" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="10" y="9" width="32" height="32" rx="9" fill="#CBD5E1" fill-opacity="0.13" stroke="#CBD5E1" stroke-opacity="0.32" stroke-width="1"/>
+      <g transform="translate(18, 17)"><text x="8" y="11.5" text-anchor="middle" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">ex</text></g>
+      <text x="50" y="23.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Express 5</text>
+      <text x="50" y="39" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">REST Backends</text>
+    </g>
+    <g transform="translate(408, 116)">
+      <rect x="0.5" y="0.5" width="181" height="49" rx="12" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="10" y="9" width="32" height="32" rx="9" fill="#10DC86" fill-opacity="0.13" stroke="#10DC86" stroke-opacity="0.32" stroke-width="1"/>
+      <g transform="translate(18, 17)"><path d="M8 1.5C5.2 4.6 4.4 7.8 5.4 10.7c.7 1.9 2 3 2.6 3.7.6-.7 1.9-1.8 2.6-3.7 1-2.9.2-6.1-2.6-9.2z" fill="#10DC86" fill-opacity="0.25" stroke="#10DC86" stroke-width="1.35"/><line x1="8" y1="6.5" x2="8" y2="14.5" stroke="#10DC86" stroke-width="1.2"/></g>
+      <text x="50" y="23.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">MongoDB</text>
+      <text x="50" y="39" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">NoSQL &amp; Atlas</text>
+    </g>
+    <g transform="translate(602, 116)">
+      <rect x="0.5" y="0.5" width="181" height="49" rx="12" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="10" y="9" width="32" height="32" rx="9" fill="#38BDF8" fill-opacity="0.13" stroke="#38BDF8" stroke-opacity="0.32" stroke-width="1"/>
+      <g transform="translate(18, 17)"><path d="M2.2 6.8c.7-2.2 2.2-3.2 4.1-2.8 1.4.3 2 1.4 2.9 2 .8.5 1.8.4 2.8-.6-.7 2.2-2.2 3.2-4.1 2.8-1.4-.3-2-1.4-2.9-2-.8-.5-1.8-.4-2.8.6zm0 4.6c.7-2.2 2.2-3.2 4.1-2.8 1.4.3 2 1.4 2.9 2 .8.5 1.8.4 2.8-.6-.7 2.2-2.2 3.2-4.1 2.8-1.4-.3-2-1.4-2.9-2-.8-.5-1.8-.4-2.8.6z" fill="#38BDF8"/></g>
+      <text x="50" y="23.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Tailwind CSS</text>
+      <text x="50" y="39" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11">Design Systems</text>
+    </g>
+  </g>
+
+  <!-- ROW 2 LEFT: LANGUAGES -->
+  <g transform="translate(8, 204)">
+    <g clip-path="url(#clipRow2)">
+      <rect width="395" height="218" fill="url(#bentoBg)"/>
+      <rect width="395" height="218" fill="url(#glowCyan)"/>
+    </g>
+    <rect x="0.5" y="0.5" width="394" height="217" rx="17.5" fill="none" stroke="#283445" stroke-width="1.15"/>
+    <circle cx="26" cy="29" r="5" fill="#00E5FF"/>
+    <text x="39" y="34" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0.15">Languages</text>
+    <rect x="303" y="18" width="74" height="22" rx="11" fill="#00E5FF" fill-opacity="0.12" stroke="#00E5FF" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="340" y="32.5" text-anchor="middle" fill="#00E5FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">CORE CS</text>
+    
+    <g transform="translate(18, 56)">
+      <rect x="0.5" y="0.5" width="173" height="41" rx="10" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="9" y="8" width="26" height="26" rx="7.5" fill="#FFD43B" fill-opacity="0.14" stroke="#FFD43B" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="22" y="24.5" text-anchor="middle" fill="#FFD43B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">Py</text>
+      <text x="43" y="19.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Python</text>
+      <text x="43" y="33.5" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">AI · FastAPI · ML</text>
+    </g>
+    <g transform="translate(203, 56)">
+      <rect x="0.5" y="0.5" width="173" height="41" rx="10" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="9" y="8" width="26" height="26" rx="7.5" fill="#F7DF1E" fill-opacity="0.14" stroke="#F7DF1E" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="22" y="24.5" text-anchor="middle" fill="#F7DF1E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">JS</text>
+      <text x="43" y="19.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">JavaScript</text>
+      <text x="43" y="33.5" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">ES6+ · Full-Stack</text>
+    </g>
+    <g transform="translate(18, 108)">
+      <rect x="0.5" y="0.5" width="173" height="41" rx="10" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="9" y="8" width="26" height="26" rx="7.5" fill="#58A6FF" fill-opacity="0.14" stroke="#58A6FF" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="22" y="24.5" text-anchor="middle" fill="#58A6FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">C+</text>
+      <text x="43" y="19.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">C++</text>
+      <text x="43" y="33.5" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">DSA · Systems</text>
+    </g>
+    <g transform="translate(203, 108)">
+      <rect x="0.5" y="0.5" width="173" height="41" rx="10" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="9" y="8" width="26" height="26" rx="7.5" fill="#22D3EE" fill-opacity="0.14" stroke="#22D3EE" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="22" y="24.5" text-anchor="middle" fill="#22D3EE" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">Dt</text>
+      <text x="43" y="19.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Dart</text>
+      <text x="43" y="33.5" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">Flutter SDK</text>
+    </g>
+    <g transform="translate(18, 160)">
+      <rect x="0.5" y="0.5" width="173" height="41" rx="10" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="9" y="8" width="26" height="26" rx="7.5" fill="#F97316" fill-opacity="0.14" stroke="#F97316" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="22" y="24.5" text-anchor="middle" fill="#F97316" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">H5</text>
+      <text x="43" y="19.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">HTML5</text>
+      <text x="43" y="33.5" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">Semantic Web</text>
+    </g>
+    <g transform="translate(203, 160)">
+      <rect x="0.5" y="0.5" width="173" height="41" rx="10" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="9" y="8" width="26" height="26" rx="7.5" fill="#38BDF8" fill-opacity="0.14" stroke="#38BDF8" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="22" y="24.5" text-anchor="middle" fill="#38BDF8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">C3</text>
+      <text x="43" y="19.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">CSS3</text>
+      <text x="43" y="33.5" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">Motion &amp; Layout</text>
+    </g>
+  </g>
+
+  <!-- ROW 2 RIGHT: AI, ML & RESEARCH -->
+  <g transform="translate(417, 204)">
+    <g clip-path="url(#clipRow2)">
+      <rect width="395" height="218" fill="url(#bentoBg)"/>
+      <rect width="395" height="218" fill="url(#glowViolet)"/>
+    </g>
+    <rect x="0.5" y="0.5" width="394" height="217" rx="17.5" fill="none" stroke="#283445" stroke-width="1.15"/>
+    <circle cx="26" cy="29" r="5" fill="#A78BFA"/>
+    <text x="39" y="34" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="0.15">AI, ML &amp; Research</text>
+    <rect x="303" y="18" width="74" height="22" rx="11" fill="#A78BFA" fill-opacity="0.12" stroke="#A78BFA" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="340" y="32.5" text-anchor="middle" fill="#A78BFA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">ML · XAI</text>
+    
+    <g transform="translate(18, 56)">
+      <rect x="0.5" y="0.5" width="173" height="41" rx="10" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="9" y="8" width="26" height="26" rx="7.5" fill="#F7931E" fill-opacity="0.14" stroke="#F7931E" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="22" y="24.5" text-anchor="middle" fill="#F7931E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">SK</text>
+      <text x="43" y="19.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">scikit-learn</text>
+      <text x="43" y="33.5" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">Classical ML</text>
+    </g>
+    <g transform="translate(203, 56)">
+      <rect x="0.5" y="0.5" width="173" height="41" rx="10" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="9" y="8" width="26" height="26" rx="7.5" fill="#818CF8" fill-opacity="0.14" stroke="#818CF8" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="22" y="24.5" text-anchor="middle" fill="#818CF8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">CV</text>
+      <text x="43" y="19.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">OpenCV DNN</text>
+      <text x="43" y="33.5" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">Computer Vision</text>
+    </g>
+    <g transform="translate(18, 108)">
+      <rect x="0.5" y="0.5" width="173" height="41" rx="10" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="9" y="8" width="26" height="26" rx="7.5" fill="#4DABCF" fill-opacity="0.14" stroke="#4DABCF" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="22" y="24.5" text-anchor="middle" fill="#4DABCF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">NP</text>
+      <text x="43" y="19.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">NumPy &amp; Pandas</text>
+      <text x="43" y="33.5" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">Data Pipelines</text>
+    </g>
+    <g transform="translate(203, 108)">
+      <rect x="0.5" y="0.5" width="173" height="41" rx="10" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="9" y="8" width="26" height="26" rx="7.5" fill="#10DC86" fill-opacity="0.14" stroke="#10DC86" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="22" y="24.5" text-anchor="middle" fill="#10DC86" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">XA</text>
+      <text x="43" y="19.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Grad-CAM &amp; LIME</text>
+      <text x="43" y="33.5" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">Explainable AI</text>
+    </g>
+    <g transform="translate(18, 160)">
+      <rect x="0.5" y="0.5" width="173" height="41" rx="10" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="9" y="8" width="26" height="26" rx="7.5" fill="#FF4B4B" fill-opacity="0.14" stroke="#FF4B4B" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="22" y="24.5" text-anchor="middle" fill="#FF4B4B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">ST</text>
+      <text x="43" y="19.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Streamlit</text>
+      <text x="43" y="33.5" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">AI Web Apps</text>
+    </g>
+    <g transform="translate(203, 160)">
+      <rect x="0.5" y="0.5" width="173" height="41" rx="10" fill="#0D121A" fill-opacity="0.92" stroke="#263041" stroke-width="1"/>
+      <rect x="9" y="8" width="26" height="26" rx="7.5" fill="#F59E0B" fill-opacity="0.14" stroke="#F59E0B" stroke-opacity="0.34" stroke-width="1"/>
+      <text x="22" y="24.5" text-anchor="middle" fill="#F59E0B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" font-weight="800">JP</text>
+      <text x="43" y="19.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700">Jupyter &amp; Gemini</text>
+      <text x="43" y="33.5" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5">Labs · LLM API</text>
+    </g>
+  </g>
+
+  <!-- ROW 3: CLOUD, AUTH & DEVOPS -->
+  <g transform="translate(8, 436)">
+    <g clip-path="url(#clipRow3)">
+      <rect width="804" height="98" fill="url(#bentoBg)"/>
+      <rect width="804" height="98" fill="url(#glowBlue)"/>
+    </g>
+    <rect x="0.5" y="0.5" width="803" height="97" rx="17.5" fill="none" stroke="#283445" stroke-width="1.15"/>
+    <circle cx="28" cy="25" r="5" fill="#58A6FF"/>
+    <text x="41" y="29.5" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14.5" font-weight="700" letter-spacing="0.15">Cloud, Auth &amp; Shipping</text>
+    <rect x="692" y="14" width="92" height="21" rx="10.5" fill="#58A6FF" fill-opacity="0.12" stroke="#58A6FF" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="738" y="28" text-anchor="middle" fill="#58A6FF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700">DEVOPS</text>
+    
+    <g transform="translate(20, 48)">
+      <rect x="0.5" y="0.5" width="118" height="33" rx="17" fill="#0D121A" fill-opacity="0.94" stroke="#283344" stroke-width="1"/>
+      <circle cx="33.6" cy="17" r="3.6" fill="#14B8A6"/>
+      <text x="43" y="21.2" fill="#E6EDF3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.8" font-weight="600">FastAPI</text>
+    </g>
+    <g transform="translate(149, 48)">
+      <rect x="0.5" y="0.5" width="118" height="33" rx="17" fill="#0D121A" fill-opacity="0.94" stroke="#283344" stroke-width="1"/>
+      <circle cx="20.6" cy="17" r="3.6" fill="#10DC86"/>
+      <text x="30" y="21.2" fill="#E6EDF3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.8" font-weight="600">Better-Auth</text>
+    </g>
+    <g transform="translate(278, 48)">
+      <rect x="0.5" y="0.5" width="118" height="33" rx="17" fill="#0D121A" fill-opacity="0.94" stroke="#283344" stroke-width="1"/>
+      <circle cx="36.6" cy="17" r="3.6" fill="#818CF8"/>
+      <text x="46" y="21.2" fill="#E6EDF3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.8" font-weight="600">Stripe</text>
+    </g>
+    <g transform="translate(407, 48)">
+      <rect x="0.5" y="0.5" width="118" height="33" rx="17" fill="#0D121A" fill-opacity="0.94" stroke="#283344" stroke-width="1"/>
+      <circle cx="20.6" cy="17" r="3.6" fill="#F97316"/>
+      <text x="30" y="21.2" fill="#E6EDF3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.8" font-weight="600">Git &amp; CI/CD</text>
+    </g>
+    <g transform="translate(536, 48)">
+      <rect x="0.5" y="0.5" width="118" height="33" rx="17" fill="#0D121A" fill-opacity="0.94" stroke="#283344" stroke-width="1"/>
+      <circle cx="36.6" cy="17" r="3.6" fill="#E6EDF3"/>
+      <text x="46" y="21.2" fill="#E6EDF3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.8" font-weight="600">Vercel</text>
+    </g>
+    <g transform="translate(665, 48)">
+      <rect x="0.5" y="0.5" width="118" height="33" rx="17" fill="#0D121A" fill-opacity="0.94" stroke="#283344" stroke-width="1"/>
+      <circle cx="20.6" cy="17" r="3.6" fill="#58A6FF"/>
+      <text x="30" y="21.2" fill="#E6EDF3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.8" font-weight="600">Linux &amp; IDE</text>
+    </g>
+  </g>
+</svg>

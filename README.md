@@ -5,17 +5,15 @@
 
 <div align="center">
 
-<!-- HERO WAVE BANNER -->
+<!-- HERO BANNER -->
 <a href="https://rotnochandradas.vercel.app">
-  <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=230&color=0:0D1117,50:111827,100:0D1117&text=ROTNO%20CHANDRA%20DAS&fontColor=58A6FF&fontSize=42&fontAlignY=34&desc=Full-Stack%20Developer%20%E2%80%A2%20Mobile%20Engineer%20%E2%80%A2%20ML%20Researcher&descAlignY=56&descSize=16&animation=fadeIn" alt="Rotno Chandra Das"/>
+  <img width="100%" src="./assets/hero-banner.svg" alt="Rotno Chandra Das — Full-Stack Developer, Mobile Engineer, Machine Learning Researcher"/>
 </a>
 
 <!-- ANIMATED INTRO -->
 <a href="https://rotnochandradas.vercel.app">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=21&duration=2400&pause=800&color=00E5FF&center=true&vCenter=true&repeat=true&width=860&height=52&lines=Full-Stack+Developer+%7C+Next.js+%7C+MERN;Mobile+App+Developer+%7C+Flutter+%7C+React+Native;Machine+Learning+%E2%80%A2+Healthcare+AI+Researcher;Domain+Adaptation+%E2%80%A2+Explainable+AI+%E2%80%A2+Robust+ML" alt="Animated Intro"/>
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=18&duration=2400&pause=800&color=00E5FF&center=true&vCenter=true&repeat=true&width=840&height=34&lines=Full-Stack+Developer+%7C+Next.js+%7C+MERN;Mobile+App+Developer+%7C+Flutter+%7C+React+Native;Machine+Learning+%E2%80%A2+Healthcare+AI+Researcher;Domain+Adaptation+%E2%80%A2+Explainable+AI+%E2%80%A2+Robust+ML" alt="Animated Intro"/>
 </a>
-
-<br/>
 
 <!-- PRIMARY PILL LINKS -->
 <p align="center">
@@ -39,26 +37,18 @@
   <a href="https://www.webofscience.com/wos/author/record/RRJ-9510-2026"><img src="./assets/links/wos.svg" alt="Web of Science"/></a>
 </p>
 
-<!-- SUBTLE LIVE GITHUB METRICS -->
+<!-- LIVE TELEMETRY STATS PILLS -->
 <p align="center">
-  <a href="https://github.com/RotnoDas?tab=followers">
-    <img height="22" src="https://img.shields.io/github/followers/RotnoDas?label=Followers&style=flat&logo=github&logoColor=8B949E&labelColor=161B22&color=21262D" alt="Followers"/>
-  </a>
+  <a href="https://github.com/RotnoDas?tab=followers"><img src="./assets/stats/followers.svg" alt="GitHub Followers"/></a>
   &nbsp;&nbsp;
-  <img height="22" src="https://komarev.com/ghpvc/?username=RotnoDas&label=Profile%20Views&style=flat&color=21262D" alt="Profile Views"/>
+  <a href="https://github.com/RotnoDas"><img src="./assets/stats/profile-views.svg" alt="Profile Views"/></a>
   &nbsp;&nbsp;
-  <a href="https://github.com/RotnoDas?tab=repositories">
-    <img height="22" src="https://img.shields.io/badge/Open%20Source-Active-10DC86?style=flat&logo=github&logoColor=8B949E&labelColor=161B22" alt="Open Source"/>
-  </a>
+  <a href="https://github.com/RotnoDas?tab=repositories"><img src="./assets/stats/open-source.svg" alt="Open Source Active"/></a>
 </p>
 
-<br/>
-
-<img width="84%" src="https://capsule-render.vercel.app/api?type=rect&height=2&color=0:0D1117,50:00E5FF,100:0D1117" alt="Divider"/>
+<img width="86%" src="https://capsule-render.vercel.app/api?type=rect&height=2&color=0:0D1117,50:00E5FF,100:0D1117" alt="Divider"/>
 
 </div>
-
-<br/>
 
 <h2 align="center">👨‍💻 About Me</h2>
 
@@ -76,123 +66,89 @@
   <a href="https://rotnochandradas.vercel.app/resume"><b>Resume</b></a>
 </p>
 
-<br/>
-
 <p align="center">
-  <img width="92%" src="./assets/focus-areas.svg" alt="Core Engineering and Research Focus Areas"/>
+  <img width="94%" src="./assets/focus-areas.svg" alt="Core Engineering and Research Focus Areas"/>
 </p>
 
-<br/><br/>
+<div align="center">
+  <img width="86%" src="https://capsule-render.vercel.app/api?type=rect&height=2&color=0:0D1117,50:10DC86,100:0D1117" alt="Divider"/>
+</div>
 
 <h2 align="center">🛠️ Tech Stack</h2>
 
-<br/>
-
-<h3 align="center">Languages</h3>
-
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=python,cpp,js,dart,html,css&theme=dark&perline=8" alt="Languages"/>
+  <img width="96%" src="./assets/tech-stack.svg" alt="Technical Stack Bento Architecture"/>
 </p>
 
-<br/>
-
-<h3 align="center">Full-Stack & Mobile</h3>
-
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=nextjs,react,flutter,nodejs,express,mongodb,tailwind,fastapi&theme=dark&perline=8" alt="Full-Stack and Mobile"/>
-</p>
-
-<br/>
-
-<h3 align="center">AI, Research & Data</h3>
-
-<p align="center">
-  <img src="./assets/tech/numpy.svg" alt="NumPy"/>
-  &nbsp;&nbsp;
-  <img src="./assets/tech/pandas.svg" alt="Pandas"/>
-  &nbsp;&nbsp;
-  <img src="./assets/tech/scikit-learn.svg" alt="scikit-learn"/>
-  &nbsp;&nbsp;
-  <img src="./assets/tech/opencv.svg" alt="OpenCV"/>
-  &nbsp;&nbsp;
-  <img src="./assets/tech/streamlit.svg" alt="Streamlit"/>
-  &nbsp;&nbsp;
-  <img src="./assets/tech/jupyter.svg" alt="Jupyter"/>
-</p>
-
-<br/>
-
-<h3 align="center">Tools & Platforms</h3>
-
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=git,github,githubactions,vscode,vercel,netlify,linux&theme=dark&perline=8" alt="Tools and Platforms"/>
-</p>
-
-<br/><br/>
+<div align="center">
+  <img width="86%" src="https://capsule-render.vercel.app/api?type=rect&height=2&color=0:0D1117,50:58A6FF,100:0D1117" alt="Divider"/>
+</div>
 
 <h2 align="center">📊 GitHub Analytics</h2>
 
 <div align="center">
 
 <a href="https://github.com/RotnoDas">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=14&duration=2200&pause=1000&color=39D353&center=true&vCenter=true&repeat=true&width=520&height=32&lines=%E2%97%8F+LIVE+%E2%80%A2+GitHub+activity+updates+automatically;%E2%9A%A1+Tracking+commits%2C+languages+%26+contributions" alt="Live GitHub Activity"/>
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=14&duration=2200&pause=1000&color=39D353&center=true&vCenter=true&repeat=true&width=520&height=28&lines=%E2%97%8F+LIVE+%E2%80%A2+GitHub+activity+updates+automatically;%E2%9A%A1+Tracking+commits%2C+languages+%26+contributions" alt="Live GitHub Activity"/>
 </a>
 
-<br/><br/>
+<p align="center">
+  <img width="95%" src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=RotnoDas&theme=github_dark" alt="GitHub Profile Details"/>
+</p>
 
-<img width="95%" src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=RotnoDas&theme=github_dark" alt="GitHub Profile Details"/>
+<p align="center">
+  <img width="46%" src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=RotnoDas&theme=github_dark" alt="GitHub Stats"/>
+  &nbsp;&nbsp;
+  <img width="46%" src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=RotnoDas&theme=github_dark" alt="Most Commit Language"/>
+</p>
 
-<br/><br/>
-
-<img width="46%" src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=RotnoDas&theme=github_dark" alt="GitHub Stats"/>
-&nbsp;&nbsp;
-<img width="46%" src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=RotnoDas&theme=github_dark" alt="Most Commit Language"/>
-
-<br/><br/>
-
-<img width="46%" src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=RotnoDas&theme=github_dark" alt="Repos Per Language"/>
-&nbsp;&nbsp;
-<img width="46%" src="https://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=RotnoDas&theme=github_dark&utcOffset=6" alt="Productive Time"/>
+<p align="center">
+  <img width="46%" src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=RotnoDas&theme=github_dark" alt="Repos Per Language"/>
+  &nbsp;&nbsp;
+  <img width="46%" src="https://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=RotnoDas&theme=github_dark&utcOffset=6" alt="Productive Time"/>
+</p>
 
 </div>
 
-<br/><br/>
+<div align="center">
+  <img width="86%" src="https://capsule-render.vercel.app/api?type=rect&height=2&color=0:0D1117,50:00E5FF,100:0D1117" alt="Divider"/>
+</div>
 
 <div align="center">
 
 <h2>🚀 Galaga Contribution Graph</h2>
 
-<br/>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph.svg">
-  <img width="100%" alt="Galaga contribution graph" src="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph-dark.svg">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph.svg">
+    <img width="100%" alt="Galaga contribution graph" src="https://raw.githubusercontent.com/RotnoDas/RotnoDas/output/galaga-contribution-graph-dark.svg">
+  </picture>
+</p>
 
 </div>
 
-<br/><br/>
+<br/>
 
 <div align="center">
 
 <h2>🌌 3D Contribution Calendar</h2>
 
-<br/>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./profile-3d-contrib/profile-night-rainbow.svg">
-  <source media="(prefers-color-scheme: light)" srcset="./profile-3d-contrib/profile-green-animate.svg">
-  <img width="96%" alt="3D GitHub Contribution Calendar" src="./profile-3d-contrib/profile-night-rainbow.svg">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile-3d-contrib/profile-night-rainbow.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./profile-3d-contrib/profile-green-animate.svg">
+    <img width="96%" alt="3D GitHub Contribution Calendar" src="./profile-3d-contrib/profile-night-rainbow.svg">
+  </picture>
+</p>
 
 </div>
 
-<br/><br/>
+<div align="center">
+  <img width="86%" src="https://capsule-render.vercel.app/api?type=rect&height=2&color=0:0D1117,50:58A6FF,100:0D1117" alt="Divider"/>
+</div>
 
 <h2 align="center">🤝 Connect With Me</h2>
-
-<br/>
 
 <p align="center">
   <a href="https://rotnochandradas.vercel.app"><img src="./assets/links/portfolio.svg" alt="Portfolio"/></a>
@@ -214,14 +170,12 @@
   <a href="https://www.webofscience.com/wos/author/record/RRJ-9510-2026"><img src="./assets/links/wos.svg" alt="Web of Science"/></a>
 </p>
 
-<br/>
-
 <div align="center">
 
 <a href="https://rotnochandradas.vercel.app">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&size=16&duration=2800&pause=900&color=8B949E&center=true&vCenter=true&repeat=true&width=760&height=45&lines=Build+useful+systems.;Ask+better+questions.;Keep+learning." alt="Footer Typing"/>
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&size=15&duration=2800&pause=900&color=8B949E&center=true&vCenter=true&repeat=true&width=720&height=36&lines=Build+useful+systems.;Ask+better+questions.;Keep+learning." alt="Footer Typing"/>
 </a>
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=140&section=footer&color=0:0D1117,50:58A6FF,100:0D1117&animation=fadeIn" alt="Footer Wave"/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=115&section=footer&color=0:0D1117,50:58A6FF,100:0D1117&animation=fadeIn" alt="Footer Wave"/>
 
 </div>

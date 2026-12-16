@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="172" viewBox="0 0 860 172" role="img" aria-label="Rotno Chandra Das — Full-Stack Developer, Mobile Engineer, ML Researcher">
+  <defs>
+    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0C1322"/>
+      <stop offset="50%" stop-color="#111C30"/>
+      <stop offset="100%" stop-color="#0B121F"/>
+    </linearGradient>
+    <radialGradient id="auroraLeft" cx="15%" cy="15%" r="55%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#58A6FF" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#0B121F" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auroraRight" cx="86%" cy="85%" r="55%">
+      <stop offset="0%" stop-color="#10DC86" stop-opacity="0.20"/>
+      <stop offset="60%" stop-color="#00E5FF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0B121F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="heroBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#29364B" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="nameGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E6F4FF"/>
+      <stop offset="48%" stop-color="#60B8FF"/>
+      <stop offset="100%" stop-color="#10DC86"/>
+    </linearGradient>
+    <linearGradient id="accentLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00E5FF" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#00E5FF" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#58A6FF" stop-opacity="0.95"/>
+      <stop offset="70%" stop-color="#10DC86" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#10DC86" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#8B949E" fill-opacity="0.16"/>
+    </pattern>
+    <clipPath id="heroClip">
+      <rect x="2" y="2" width="856" height="168" rx="20"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#heroClip)">
+    <rect x="2" y="2" width="856" height="168" fill="url(#heroBg)"/>
+    <rect x="2" y="2" width="856" height="168" fill="url(#dotGrid)"/>
+    <rect x="2" y="2" width="856" height="168" fill="url(#auroraLeft)"/>
+    <rect x="2" y="2" width="856" height="168" fill="url(#auroraRight)"/>
+    <rect x="130" y="167.5" width="600" height="2.5" fill="url(#accentLine)"/>
+  </g>
+
+  <rect x="2.75" y="2.75" width="854.5" height="166.5" rx="19.25" fill="none" stroke="url(#heroBorder)" stroke-width="1.3"/>
+
+  <!-- Eyebrow pill -->
+  <rect x="285" y="24" width="290" height="24" rx="12" fill="#0D1626" fill-opacity="0.85" stroke="#2D3E57" stroke-width="1"/>
+  <circle cx="303" cy="36" r="3.2" fill="#10DC86">
+    <animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite"/>
+  </circle>
+  <text x="436" y="39.8" text-anchor="middle" fill="#9FB6CE" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1.2">SOFTWARE ENGINEERING · AI RESEARCH</text>
+
+  <!-- Name Display -->
+  <text x="430" y="99" text-anchor="middle" fill="url(#nameGrad)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="2.4">ROTNO CHANDRA DAS</text>
+
+  <!-- Clean Role Subtitle -->
+  <text x="430" y="135" text-anchor="middle" fill="#C9D8E8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500" letter-spacing="0.4">Full-Stack Developer  •  Mobile Engineer  •  Machine Learning Researcher</text>
+</svg>

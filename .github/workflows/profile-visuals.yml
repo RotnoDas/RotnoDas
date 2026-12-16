@@ -12,6 +12,7 @@ on:
       - main
     paths-ignore:
       - "profile-3d-contrib/**"
+      - "assets/stats/**"
 
 permissions:
   contents: write
@@ -51,11 +52,16 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
 
-      - name: Commit updated 3D calendar
+      - name: Refresh dark-glass profile stat pills
+        run: node scripts/update-stats.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit updated visuals & stats
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add profile-3d-contrib
+          git add profile-3d-contrib assets/stats
           if ! git diff --cached --quiet; then
             git commit -m "chore: update profile contribution visuals"
             git push
