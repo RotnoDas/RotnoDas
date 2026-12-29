@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="474" viewBox="0 0 820 474" role="img" aria-label="Orbital Holographic 3D Contribution Terrain — 452 contributions across 52 weeks">
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="474" viewBox="0 0 820 474" role="img" aria-label="Orbital Holographic 3D Contribution Terrain — 450 contributions across 52 weeks">
   <defs>
     <linearGradient id="cosmosBg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#060B17"/>
@@ -192,7 +192,7 @@
 
   <!-- Right Frosted Micro Telemetry Chips -->
   <rect x="466" y="21" width="106" height="22" rx="11" fill="#10DC86" fill-opacity="0.12" stroke="#10DC86" stroke-opacity="0.4" stroke-width="1"/>
-  <text x="519" y="35.2" text-anchor="middle" fill="#6EE7B7" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">452 TOTAL</text>
+  <text x="519" y="35.2" text-anchor="middle" fill="#6EE7B7" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">450 TOTAL</text>
 
   <rect x="580" y="21" width="102" height="22" rx="11" fill="#00E5FF" fill-opacity="0.11" stroke="#00E5FF" stroke-opacity="0.38" stroke-width="1"/>
   <text x="631" y="35.2" text-anchor="middle" fill="#67E8F9" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">98 ACTIVE</text>
